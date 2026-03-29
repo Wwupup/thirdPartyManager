@@ -14,52 +14,73 @@
 | **Visual Studio 2022** | 工作负载：**使用 C++ 的桌面开发**；本机已安装 **MSVC x64** |
 | **NASM** | x86/x64 SIMD 汇编需要；**2.13+**。需加入 **PATH**，或见下文「逐步执行」中在 `cmake` 行追加 `CMAKE_ASM_NASM_COMPILER` |
 
-在 **“x64 Native Tools Command Prompt for VS 2022”** 中操作（开始菜单搜索即可），以确保使用 64 位 `cl`。
+在 **Developer PowerShell for VS 2022** 中操作（开始菜单搜索即可），以便 **PATH** 中带 **x64** 的 `cl`、链接器与 CMake。若使用普通 PowerShell，需先加载 MSVC 环境（例如执行对应版本的 `vcvars64.bat`，或改用 Developer PowerShell）。
 
 ---
 
-## 2. 逐步执行（VS2022 x64，可直接整段复制）
+## 2. 逐步执行（VS2022 x64）
 
-下面假定第三方根目录为 `E:\projects\thirdParty`。若你的路径不同，请修改下面 **`ROOT` / `SRC` / `OUT` / `PREFIX` / `PREFIX_DEBUG` 五个 `set`**。其中 `PREFIX`、`PREFIX_DEBUG` 为安装根路径，须使用 **正斜杠**（CMake 惯例）；Release 与 Debug 分两个前缀，避免安装时同名 `.lib` 互相覆盖。
+目录约定（与当前脚本一致）：
 
-**步骤：** 打开 **x64 Native Tools Command Prompt for VS 2022**，将以下内容整段粘贴回车执行。
+- 源码：`{ROOT}\source\libjpeg-turbo-3.1.4.1`
+- 构建：`{ROOT}\build\libjpeg-turbo-3.1.4.1`
+- 安装：Release → `{ROOT}\lib\libjpeg-turbo-3.1.4.1\vs2022-x64-release`，Debug → `{ROOT}\lib\libjpeg-turbo-3.1.4.1\vs2022-x64-debug`
 
-```bat
-set ROOT=E:\projects\thirdParty
-set PROJ_NAME=libjpeg-turbo-3.1.4.1
-set SRC=%ROOT%\source\%PROJ_NAME%
-set OUT=%ROOT%\build\vs2022-x64
-set PREFIX=%ROOT%/lib/%PROJ_NAME%/vs2022-x64-release
-set PREFIX_DEBUG=%ROOT%/lib/%PROJ_NAME%/vs2022-x64-debug
+### 2.1 推荐：PowerShell 脚本
 
-mkdir "%OUT%" 2>nul
-cd /d "%OUT%"
+仓库内脚本：`source/build-guide/libjpeg-turbo-3.1.4.1-build.ps1`
 
-cmake -G "Visual Studio 17 2022" -A x64 ^
-  -DENABLE_SHARED=ON ^
-  -DENABLE_STATIC=ON ^
-  -DCMAKE_INSTALL_PREFIX=%PREFIX% ^
-  "%SRC%"
+1. 按需修改脚本开头的 `$Root`、`$ProjName`（默认与上表一致）。
+2. 若 NASM 不在 `PATH`，取消注释脚本中的 `$NasmCompiler = 'c:/nasm/nasm.exe'` 并改成你的路径。
+3. 在 **Developer PowerShell for VS 2022** 中执行：
 
-cmake --build . --config Release
-cmake --build . --config Debug
+```powershell
+Set-Location E:\projects\thirdParty\source\build-guide
+.\libjpeg-turbo-3.1.4.1-build.ps1
+```
 
-cmake --install . --config Release
-cmake --install . --config Debug --prefix "%PREFIX_DEBUG%"
+若遇执行策略限制，可对当前用户放开脚本（一次性）：`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+
+### 2.2 等价：单段 PowerShell（可复制粘贴）
+
+假定根目录为 `E:\projects\thirdParty`，可按需改 `$Root` / `$ProjName`。
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$Root = 'E:\projects\thirdParty'
+$ProjName = 'libjpeg-turbo-3.1.4.1'
+$Src = Join-Path $Root "source\$ProjName"
+$Out = Join-Path $Root "build\$ProjName"
+$Prefix = ((Join-Path $Root "lib\$ProjName\vs2022-x64-release") -replace '\\', '/')
+$PrefixDebug = ((Join-Path $Root "lib\$ProjName\vs2022-x64-debug") -replace '\\', '/')
+
+New-Item -ItemType Directory -Force -Path $Out | Out-Null
+Set-Location $Out
+
+& cmake '-G' 'Visual Studio 17 2022' '-A' 'x64' `
+  '-DENABLE_SHARED=ON' `
+  '-DENABLE_STATIC=ON' `
+  "-DCMAKE_INSTALL_PREFIX=$Prefix" `
+  $Src
+
+& cmake --build . --config Release
+& cmake --build . --config Debug
+& cmake --install . --config Release
+& cmake --install . --config Debug --prefix $PrefixDebug
 ```
 
 执行成功后：
 
-- **构建目录**：Release 在 `%OUT%\Release\`，Debug 在 `%OUT%\Debug\`（含 `jpeg62.dll`、`jpeg-static.lib`、`turbojpeg.dll`、`turbojpeg-static.lib` 等）
-- **安装目录**：Release 装入 `%PREFIX%`（`bin`、`lib`、`include` 等）；Debug 装入 `%PREFIX_DEBUG%`
+- **构建目录**：`$Out\Release\`、`$Out\Debug\`（含 `jpeg62.dll`、`jpeg-static.lib`、`turbojpeg.dll`、`turbojpeg-static.lib` 等）
+- **安装目录**：Release → `$Prefix`；Debug → `$PrefixDebug`（各自含 `bin`、`lib`、`include` 等）
 
-若 CMake 提示找不到 NASM，在首次 `cmake` 命令中增加一行（把路径改成你本机 `nasm.exe` 位置，使用正斜杠）：
+若 CMake 提示找不到 NASM，在首次 `cmake` 配置参数中增加：
 
-```bat
-  -DCMAKE_ASM_NASM_COMPILER=c:/nasm/nasm.exe ^
+```powershell
+'-DCMAKE_ASM_NASM_COMPILER=c:/nasm/nasm.exe'
 ```
 
-（加在 `"%SRC%"` 上一行，与其他 `-D` 一样用 `^` 续行。）
+（与 `'-DENABLE_STATIC=ON'` 等并列传入 `cmake`。）
 
 ---
 
@@ -90,15 +111,16 @@ cmake --install . --config Debug --prefix "%PREFIX_DEBUG%"
 | `turbojpeg-static.lib` | TurboJPEG 静态库 |
 | `turbojpeg.dll` / `turbojpeg.lib` | TurboJPEG 动态库及导入库 |
 
-头文件在源码中；安装后 Release 在 `%PREFIX%/include/`，Debug 在 `%PREFIX_DEBUG%/include/`（与各自 `lib`、`bin` 同前缀）。
+头文件在源码中；安装后 Release 在 `{PREFIX}/include/`，Debug 在 `{PREFIX_DEBUG}/include/`（与各自 `lib`、`bin` 同前缀；即上文 `$Prefix` / `$PrefixDebug`）。
 
 ---
 
 ## 5. 验证构建
 
-在已配置好的构建目录 `"%OUT%"` 下执行：
+在已配置好的构建目录下执行（`$Out` 与上文一致）：
 
-```bat
+```powershell
+Set-Location (Join-Path 'E:\projects\thirdParty' 'build\libjpeg-turbo-3.1.4.1')
 cmake --build . --config Release --target RUN_TESTS
 ```
 
