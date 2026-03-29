@@ -88,7 +88,11 @@
 
 - `source/build-guide/libjpeg-turbo-3.1.4.1-windows.md`
 - `source/build-guide/libjpeg-turbo-3.1.4.1-build.ps1`
+- `source/build-guide/zlib-1.3.2-windows.md` / `zlib-1.3.2-build.ps1`（静/动、双前缀安装）
+- `source/build-guide/assimp-6.0.4-windows.md` / `assimp-6.0.4-build.ps1`（双配置静/动）
+- `source/build-guide/highway-1.3.0-windows.md` / `highway-1.3.0-build.ps1`（双配置静/动）
+- `source/build-guide/libpng-1.6.56-windows.md` / `libpng-1.6.56-build.ps1`（单次配置 `PNG_SHARED`+`PNG_STATIC`，依赖 zlib，默认 `CMAKE_PREFIX_PATH` 指向本仓库 zlib 安装前缀）
 
 新增库时应对照其完整度（逐步执行、install、双前缀安装）。
 
-若上游 **单次 CMake 配置只能选静态或动态**（如 Assimp 的 `BUILD_SHARED_LIBS`），可拆成 `build/<项目名>/shared` 与 `build/<项目名>/static` 两次配置，并为静态/动态使用 **不同的安装前缀**，避免同名 `.lib` 覆盖。参考：`source/build-guide/assimp-6.0.4-windows.md`。
+若上游 **单次 CMake 配置只能选静态或动态**（如 Assimp、Highway 的 `BUILD_SHARED_LIBS`），可拆成 `build/<项目名>/shared` 与 `build/<项目名>/static` 两次配置，并为静态/动态使用 **不同的安装前缀**，避免同名 `.lib` 覆盖。参考：`source/build-guide/assimp-6.0.4-windows.md`、`source/build-guide/highway-1.3.0-windows.md`。
