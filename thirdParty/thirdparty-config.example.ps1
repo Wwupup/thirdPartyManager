@@ -12,3 +12,6 @@ $ThirdParty_NasmCompiler = 'E:/ThirdParty/nasm-3.01/nasm.exe'
 
 # FFmpeg Win64 (CMake FindFFmpeg). Required when building ffmpeg-based tools.
 $ThirdParty_FFmpegRoot = 'E:/ThirdParty/ffmpeg-4.4.1-full_build-shared'
+
+# SDL2 Win64 (CMake FindSDL2). Required when building SDL2-based tools.
+$ThirdParty_SDL2Root = 'E:/ThirdParty/SDL2-2.32.10'
