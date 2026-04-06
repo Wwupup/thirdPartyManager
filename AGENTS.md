@@ -92,6 +92,8 @@
 - `source/build-guide/assimp-6.0.4-windows.md` / `assimp-6.0.4-build.ps1`（双配置静/动）
 - `source/build-guide/highway-1.3.0-windows.md` / `highway-1.3.0-build.ps1`（双配置静/动）
 - `source/build-guide/libpng-1.6.56-windows.md` / `libpng-1.6.56-build.ps1`（单次配置 `PNG_SHARED`+`PNG_STATIC`，依赖 zlib，默认 `CMAKE_PREFIX_PATH` 指向本仓库 zlib 安装前缀）
+- `source/build-guide/eclipse-paho_paho.mqtt.c-1.3.16-windows.md` / `eclipse-paho_paho.mqtt.c-1.3.16-build.ps1`（静/动双库，默认 `PAHO_WITH_SSL=ON` 与 `OPENSSL_ROOT_DIR`）
+- `source/build-guide/paho.mqtt.cpp-1.6.0-windows.md` / `paho.mqtt.cpp-1.6.0-build.ps1`（`PAHO_WITH_MQTT_C=OFF`，`CMAKE_PREFIX_PATH` 指向本仓库 Paho C 双前缀；`PAHO_WITH_SSL=ON`；静/动双库）
 
 新增库时应对照其完整度（逐步执行、install、双前缀安装）。
 
