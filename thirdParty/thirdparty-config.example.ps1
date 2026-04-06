@@ -13,5 +13,9 @@ $ThirdParty_NasmCompiler = 'E:/ThirdParty/nasm-3.01/nasm.exe'
 # FFmpeg Win64 (CMake FindFFmpeg). Required when building ffmpeg-based tools.
 $ThirdParty_FFmpegRoot = 'E:/ThirdParty/ffmpeg-4.4.1-full_build-shared'
 
+# Optional: include directory that contains stdint.h for OSG FindFFmpeg on MSVC.
+# If empty, build script tries to auto-detect from INCLUDE environment.
+$ThirdParty_FFmpegStdIntIncludeDir = 'C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.36.32532/include'
+
 # SDL2 Win64 (CMake FindSDL2). Required when building SDL2-based tools.
 $ThirdParty_SDL2Root = 'E:/ThirdParty/SDL2-2.32.10'
