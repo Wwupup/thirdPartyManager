@@ -17,7 +17,7 @@
 | **CMake** | **3.13 及以上** |
 | **Visual Studio 2022** | 工作负载：**使用 C++ 的桌面开发**；**x64**；需支持 **C++17** |
 | **eclipse-paho-mqtt-c** | **≥ 1.3.14**（建议 **1.3.16**）。须已按本仓库 **`eclipse-paho_paho.mqtt.c-1.3.16-build.ps1`** 安装到约定前缀（Release 与 Debug 两套） |
-| **OpenSSL** | **默认启用 SSL**：脚本默认 **`OPENSSL_ROOT_DIR=E:/ThirdParty/OpenSSL-Win64`**（可在 `*-build.ps1` 中修改） |
+| **OpenSSL** | **默认启用 SSL**：路径在 **`thirdParty/thirdparty-config.ps1`** 的 **`$ThirdParty_OpenSslRoot`**；**`OPENSSL_ROOT_DIR`** 环境变量优先 |
 
 在 **Developer PowerShell for VS 2022** 中操作。
 
@@ -45,7 +45,7 @@
 
 仓库内脚本：`source/build-guide/paho.mqtt.cpp-1.6.0-build.ps1`
 
-1. 按需修改脚本开头的 **`$Root`**、**`$OpenSslRoot`**（及 Paho C 前缀变量若你改了安装路径）。
+1. 在仓库根目录的 **`thirdParty`** 文件夹内准备好 **`thirdparty-config.ps1`**（含 **`$ThirdParty_OpenSslRoot`**，或改用 **`OPENSSL_ROOT_DIR`**）。若 Paho C 未安装到默认前缀，需改脚本中的 **`$PahoCProjName`** / 相关路径。
 2. 在 **Developer PowerShell for VS 2022** 中执行：
 
 ```powershell
@@ -59,10 +59,15 @@ Set-Location E:\projects\thirdParty\source\build-guide
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$Root = 'E:\projects\thirdParty'
+$Root = 'E:\projects\thirdParty'  # change if your clone path differs
+. (Join-Path $Root 'thirdParty\thirdparty-load-config.ps1')
 $ProjName = 'paho.mqtt.cpp-1.6.0'
 $PahoCProjName = 'eclipse-paho_paho.mqtt.c-1.3.16'
-$OpenSslRoot = 'E:/ThirdParty/OpenSSL-Win64'
+$OpenSslRoot = if ($env:OPENSSL_ROOT_DIR -and $env:OPENSSL_ROOT_DIR.Trim()) {
+    ($env:OPENSSL_ROOT_DIR.Trim().TrimEnd('\') -replace '\\', '/')
+} else {
+    ($ThirdParty_OpenSslRoot.Trim().TrimEnd('\') -replace '\\', '/')
+}
 $Src = Join-Path $Root "source\$ProjName"
 $Out = Join-Path $Root "build\$ProjName"
 $Prefix = ((Join-Path $Root "lib\$ProjName\vs2022-x64-release") -replace '\\', '/')

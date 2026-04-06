@@ -38,7 +38,7 @@ libpng 使用 **CMake**（要求 **3.14–4.2**，见 `CMakeLists.txt`）。官�
 
 仓库内脚本：`source/build-guide/libpng-1.6.56-build.ps1`
 
-1. 修改脚本开头的 `$Root`（以及 **`$ZlibProjName` / `$ZlibPrefix` / `$ZlibPrefixDebug`**，若 zlib 未按默认路径安装）。
+1. 在仓库根目录的 **`thirdParty`** 文件夹内准备好 **`thirdparty-config.ps1`**（从 **`thirdparty-config.example.ps1`** 复制）；若 zlib 未按默认路径安装，可改脚本中的 **`$ZlibProjName`** 或相关前缀变量。
 2. 确保已执行 **`zlib-1.3.2-build.ps1`**，且 `lib/zlib-1.3.2/vs2022-x64-release` 与 `...\vs2022-x64-debug` 存在。
 3. 在 **Developer PowerShell for VS 2022** 中执行：
 
@@ -53,7 +53,8 @@ Set-Location E:\projects\thirdParty\source\build-guide
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$Root = 'E:\projects\thirdParty'
+$Root = 'E:\projects\thirdParty'  # change if your clone path differs
+. (Join-Path $Root 'thirdParty\thirdparty-load-config.ps1')
 $ProjName = 'libpng-1.6.56'
 $Src = Join-Path $Root "source\$ProjName"
 $Out = Join-Path $Root "build\$ProjName"

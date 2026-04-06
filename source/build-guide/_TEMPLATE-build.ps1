@@ -5,7 +5,9 @@
 
 $ErrorActionPreference = 'Stop'
 
-$Root = 'E:\projects\thirdParty'
+# Repository root: parent of source/ (this script lives in source/build-guide)
+$Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+. (Join-Path $Root 'thirdParty\thirdparty-load-config.ps1')
 $ProjName = 'REPLACE_WITH_SOURCE_FOLDER_NAME'
 
 $Src = Join-Path $Root "source\$ProjName"
@@ -13,8 +15,11 @@ $Out = Join-Path $Root "build\$ProjName"
 $Prefix = ((Join-Path $Root "lib\$ProjName\vs2022-x64-release") -replace '\\', '/')
 $PrefixDebug = ((Join-Path $Root "lib\$ProjName\vs2022-x64-debug") -replace '\\', '/')
 
-# Optional tool paths (uncomment and set if not on PATH)
-# $NasmCompiler = 'c:/nasm/nasm.exe'
+# Optional NASM from thirdParty/thirdparty-config.ps1 ($ThirdParty_NasmCompiler)
+$NasmCompiler = $null
+if ($ThirdParty_NasmCompiler -and $ThirdParty_NasmCompiler.Trim()) {
+    $NasmCompiler = ($ThirdParty_NasmCompiler.Trim() -replace '\\', '/')
+}
 
 if (-not (Test-Path -LiteralPath $Src)) {
     Write-Error "Source directory not found: $Src"

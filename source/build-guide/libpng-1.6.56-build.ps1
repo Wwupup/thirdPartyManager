@@ -4,7 +4,9 @@
 
 $ErrorActionPreference = 'Stop'
 
-$Root = 'E:\projects\thirdParty'
+# Repository root: parent of source/ (this script lives in source/build-guide)
+$Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+. (Join-Path $Root 'thirdParty\thirdparty-load-config.ps1')
 $ProjName = 'libpng-1.6.56'
 
 # Zlib install layout must match this repo (same as zlib-1.3.2-build.ps1). Override paths if zlib is elsewhere.

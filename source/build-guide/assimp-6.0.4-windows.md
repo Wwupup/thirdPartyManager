@@ -36,7 +36,7 @@ Assimp 使用 **CMake**（要求 **3.22+**），官方说明见源码根目录 `
 
 仓库内脚本：`source/build-guide/assimp-6.0.4-build.ps1`
 
-1. 按需修改脚本开头的 `$Root`。
+1. 在仓库根目录的 **`thirdParty`** 文件夹内准备好 **`thirdparty-config.ps1`**（从 **`thirdparty-config.example.ps1`** 复制）；脚本会自动加载，一般无需改 `$Root`。
 2. 在 **Developer PowerShell for VS 2022** 中执行：
 
 ```powershell

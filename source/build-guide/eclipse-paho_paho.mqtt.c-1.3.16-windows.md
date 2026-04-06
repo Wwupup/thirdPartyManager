@@ -14,7 +14,7 @@
 |------|------|
 | **CMake** | **3.12 及以上** |
 | **Visual Studio 2022** | 工作负载：**使用 C++ 的桌面开发**；**x64** |
-| **OpenSSL** | **本仓库默认需要**：用于 `PAHO_WITH_SSL=ON`。脚本默认 `OPENSSL_ROOT_DIR=E:/ThirdParty/OpenSSL-Win64`（可在 `*-build.ps1` 顶部修改 `$OpenSslRoot`） |
+| **OpenSSL** | **本仓库默认需要**：用于 `PAHO_WITH_SSL=ON`。路径在 **`thirdParty/thirdparty-config.ps1`** 的 **`$ThirdParty_OpenSslRoot`**；环境变量 **`OPENSSL_ROOT_DIR`** 若已设置则优先（与脚本一致） |
 
 在 **Developer PowerShell for VS 2022** 中操作。
 
@@ -28,7 +28,7 @@
 | 构建 | `{ROOT}\build\eclipse-paho_paho.mqtt.c-1.3.16` |
 | 安装 Release / Debug | `{ROOT}\lib\eclipse-paho_paho.mqtt.c-1.3.16\vs2022-x64-release`、`...\vs2022-x64-debug` |
 
-`{ROOT}` 一般为 `E:\projects\thirdParty`（与脚本中 `$Root` 一致）。
+`{ROOT}` 为仓库根目录；脚本中 **`$Root`** 由 `*-build.ps1` 自动解析，勿硬编码。
 
 ---
 
@@ -38,8 +38,8 @@
 
 仓库内脚本：`source/build-guide/eclipse-paho_paho.mqtt.c-1.3.16-build.ps1`
 
-1. 确认已安装 OpenSSL 开发文件（头文件与导入库等），路径与脚本中 **`$OpenSslRoot`** 一致。
-2. 按需修改脚本开头的 **`$Root`**、**`$OpenSslRoot`**。
+1. 在仓库根目录的 **`thirdParty`** 文件夹内，从 **`thirdparty-config.example.ps1`** 复制 **`thirdparty-config.ps1`**，填写 **`$ThirdParty_OpenSslRoot`**（或改用环境变量 **`OPENSSL_ROOT_DIR`**）。
+2. 确认已安装 OpenSSL 开发文件（头文件与导入库等），路径与上述配置一致。
 3. 在 **Developer PowerShell for VS 2022** 中执行：
 
 ```powershell
@@ -53,9 +53,14 @@ Set-Location E:\projects\thirdParty\source\build-guide
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$Root = 'E:\projects\thirdParty'
+$Root = 'E:\projects\thirdParty'  # change if your clone path differs
+. (Join-Path $Root 'thirdParty\thirdparty-load-config.ps1')
 $ProjName = 'eclipse-paho_paho.mqtt.c-1.3.16'
-$OpenSslRoot = 'E:/ThirdParty/OpenSSL-Win64'
+$OpenSslRoot = if ($env:OPENSSL_ROOT_DIR -and $env:OPENSSL_ROOT_DIR.Trim()) {
+    ($env:OPENSSL_ROOT_DIR.Trim().TrimEnd('\') -replace '\\', '/')
+} else {
+    ($ThirdParty_OpenSslRoot.Trim().TrimEnd('\') -replace '\\', '/')
+}
 $Src = Join-Path $Root "source\$ProjName"
 $Out = Join-Path $Root "build\$ProjName"
 $Prefix = ((Join-Path $Root "lib\$ProjName\vs2022-x64-release") -replace '\\', '/')

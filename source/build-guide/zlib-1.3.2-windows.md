@@ -33,7 +33,7 @@ zlib 1.3.x 在源码根目录提供 **CMake**（`CMakeLists.txt`，要求 **CMak
 
 仓库内脚本：`source/build-guide/zlib-1.3.2-build.ps1`
 
-1. 按需修改脚本开头的 `$Root`。
+1. 在仓库根目录的 **`thirdParty`** 文件夹内准备好 **`thirdparty-config.ps1`**（从 **`thirdparty-config.example.ps1`** 复制，见根目录 [`README.md`](../../README.md) / [`AGENTS.md`](../../AGENTS.md)）；脚本会自动加载，一般无需改 `$Root`。
 2. 在 **Developer PowerShell for VS 2022** 中执行：
 
 ```powershell
@@ -47,7 +47,8 @@ Set-Location E:\projects\thirdParty\source\build-guide
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$Root = 'E:\projects\thirdParty'
+$Root = 'E:\projects\thirdParty'  # change if your clone path differs
+. (Join-Path $Root 'thirdParty\thirdparty-load-config.ps1')
 $ProjName = 'zlib-1.3.2'
 $Src = Join-Path $Root "source\$ProjName"
 $Out = Join-Path $Root "build\$ProjName"

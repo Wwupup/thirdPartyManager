@@ -30,11 +30,11 @@
 
 仓库内脚本：`source/build-guide/<源码文件夹名>-build.ps1`
 
-1. 修改脚本开头的 `$Root`、`$ProjName`。
+1. 在仓库根目录的 **`thirdParty`** 文件夹内，从 **`thirdparty-config.example.ps1`** 复制 **`thirdparty-config.ps1`**（见根目录 `README.md` / `AGENTS.md`）；按需填写 **`$ThirdParty_*`**。将脚本中的 **`$ProjName`** 改为实际源码文件夹名。
 2. 在 **Developer PowerShell for VS 2022** 中执行：
 
 ```powershell
-Set-Location E:\projects\thirdParty\source\build-guide
+Set-Location <repo>\source\build-guide
 .\<源码文件夹名>-build.ps1
 ```
 
@@ -44,7 +44,8 @@ Set-Location E:\projects\thirdParty\source\build-guide
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$Root = 'E:\projects\thirdParty'
+$Root = 'E:\projects\thirdParty'  # change if your clone path differs
+. (Join-Path $Root 'thirdParty\thirdparty-load-config.ps1')
 $ProjName = '<源码文件夹名>'
 $Src = Join-Path $Root "source\$ProjName"
 $Out = Join-Path $Root "build\$ProjName"

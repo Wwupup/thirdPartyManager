@@ -30,8 +30,8 @@
 
 仓库内脚本：`source/build-guide/libjpeg-turbo-3.1.4.1-build.ps1`
 
-1. 按需修改脚本开头的 `$Root`、`$ProjName`（默认与上表一致）。
-2. 若 NASM 不在 `PATH`，取消注释脚本中的 `$NasmCompiler = 'c:/nasm/nasm.exe'` 并改成你的路径。
+1. 在仓库根目录的 **`thirdParty`** 文件夹内准备好 **`thirdparty-config.ps1`**（从 **`thirdparty-config.example.ps1`** 复制）；脚本会自动加载，一般无需改 `$Root` / `$ProjName`。
+2. 若 NASM 不在 `PATH`，在 **`thirdParty/thirdparty-config.ps1`** 中设置 **`$ThirdParty_NasmCompiler`** 为 `nasm.exe` 的完整路径。
 3. 在 **Developer PowerShell for VS 2022** 中执行：
 
 ```powershell
@@ -43,11 +43,12 @@ Set-Location E:\projects\thirdParty\source\build-guide
 
 ### 2.2 等价：单段 PowerShell（可复制粘贴）
 
-假定根目录为 `E:\projects\thirdParty`，可按需改 `$Root` / `$ProjName`。
+假定根目录为 `E:\projects\thirdParty`，可按需改 `$Root` / `$ProjName`。须先在 **`thirdParty`** 目录下存在 **`thirdparty-config.ps1`**（可与示例相同，含空的 `$ThirdParty_NasmCompiler` 亦可）。
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$Root = 'E:\projects\thirdParty'
+$Root = 'E:\projects\thirdParty'  # change if your clone path differs
+. (Join-Path $Root 'thirdParty\thirdparty-load-config.ps1')
 $ProjName = 'libjpeg-turbo-3.1.4.1'
 $Src = Join-Path $Root "source\$ProjName"
 $Out = Join-Path $Root "build\$ProjName"
@@ -57,11 +58,17 @@ $PrefixDebug = ((Join-Path $Root "lib\$ProjName\vs2022-x64-debug") -replace '\\'
 New-Item -ItemType Directory -Force -Path $Out | Out-Null
 Set-Location $Out
 
-& cmake '-G' 'Visual Studio 17 2022' '-A' 'x64' `
-  '-DENABLE_SHARED=ON' `
-  '-DENABLE_STATIC=ON' `
-  "-DCMAKE_INSTALL_PREFIX=$Prefix" `
-  $Src
+$cmakeArgs = @(
+  '-G', 'Visual Studio 17 2022', '-A', 'x64',
+  '-DENABLE_SHARED=ON', '-DENABLE_STATIC=ON',
+  "-DCMAKE_INSTALL_PREFIX=$Prefix"
+)
+if ($ThirdParty_NasmCompiler -and $ThirdParty_NasmCompiler.Trim()) {
+  $cmakeArgs += "-DCMAKE_ASM_NASM_COMPILER=$($ThirdParty_NasmCompiler.Trim() -replace '\\', '/')"
+}
+$cmakeArgs += $Src
+
+& cmake @cmakeArgs
 
 & cmake --build . --config Release
 & cmake --build . --config Debug

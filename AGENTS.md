@@ -13,6 +13,9 @@
 | 构建脚本 | `source/build-guide/<源码文件夹名>-build.ps1` |
 | 构建产物（约定） | `{ROOT}/build/<源码文件夹名>/` |
 | 安装产物（约定） | `{ROOT}/lib/<源码文件夹名>/vs2022-x64-release` 与 `.../vs2022-x64-debug` |
+| 仓库外依赖配置（示例，可提交） | `{ROOT}/thirdParty/thirdparty-config.example.ps1` |
+| 仓库外依赖配置（本机，不入库） | `{ROOT}/thirdParty/thirdparty-config.ps1`（由示例复制，见 `.gitignore`） |
+| 依赖配置加载脚本（可提交） | `{ROOT}/thirdParty/thirdparty-load-config.ps1` |
 
 - **`<源码文件夹名>`** 三处必须一致（与 `source` 下文件夹同名），便于检索与脚本共用变量 `$ProjName`。
 - 模版文件（仅作复制起点，勿当正式文档提交为「某库成品」）：`source/build-guide/_TEMPLATE-windows.md`、`_TEMPLATE-build.ps1`。
@@ -23,7 +26,7 @@
 
 除非用户明确要求其它布局，**默认**采用：
 
-- `$Root`：第三方根目录（例如 `E:\projects\thirdParty`）。
+- `$Root`：第三方根目录；由 `*-build.ps1` 根据脚本路径解析（`source/build-guide` 的上两级），**不要**在脚本中硬编码盘符路径。
 - `$Src = Join-Path $Root "source\$ProjName"`。
 - `$Out = Join-Path $Root "build\$ProjName"`（CMake 生成目录，多配置时含 `Release/`、`Debug/`）。
 - `$Prefix`：Release 安装前缀；`$PrefixDebug`：Debug 安装前缀（**两个前缀分离**，避免同名 `.lib` 在安装目录互相覆盖）。
@@ -34,6 +37,18 @@
 1. **Release** 与 **Debug** 均编译（`cmake --build . --config Release` / `Debug`）。
 2. **静态库与动态库**均产出（CMake 项目常见为 `BUILD_SHARED_LIBS` / `ENABLE_SHARED` / `ENABLE_STATIC` 等，按上游实际选项填写）。
 3. **默认执行 install**：`cmake --install . --config Release`，以及 `cmake --install . --config Debug --prefix $PrefixDebug`（或等价方式），不能只写编译不写安装。
+
+### 2.1 仓库外依赖路径（预编译 SDK、工具等）
+
+不放入本仓库的依赖（如 OpenSSL Win64 预编译包、未加入 PATH 的 NASM）的**本机绝对路径**，统一放在 **`thirdParty/thirdparty-config.ps1`** 中（由 **`thirdParty/thirdparty-config.example.ps1`** 复制而来，变量名以 **`$ThirdParty_`** 为前缀）。
+
+- **`thirdParty/thirdparty-load-config.ps1`**：在 `*-build.ps1` 中于**设置 `$Root` 之后**执行  
+  `. (Join-Path $Root 'thirdParty\thirdparty-load-config.ps1')`，  
+  由加载器检查 `thirdParty/thirdparty-config.ps1` 是否存在并 dot-source；若缺失则报错并提示复制示例文件。
+- **示例文件**随仓库提交；**本机配置文件** `thirdParty/thirdparty-config.ps1` 列入 `.gitignore`，不提交。
+- 新增键时：更新 `thirdParty/thirdparty-config.example.ps1`、在 `*-build.ps1` 或 `*-windows.md` 中说明用途；可选依赖可留空字符串。
+- **OpenSSL**：构建 Paho MQTT（`PAHO_WITH_SSL=ON`）时需要。若已设置环境变量 **`OPENSSL_ROOT_DIR`**，则**优先于** `$ThirdParty_OpenSslRoot`（便于 CI 或临时覆盖）。
+- **NASM**：`$ThirdParty_NasmCompiler` 可选；为空时依赖 PATH（如 libjpeg-turbo）。
 
 ---
 
@@ -61,7 +76,12 @@
 
 - **注释与日志**：脚本内注释使用 **英文**（与用户代码约定一致）。
 - 开头：`$ErrorActionPreference = 'Stop'`。
-- 可配置变量集中放在顶部：`$Root`、`$ProjName`；派生 `$Src`、`$Out`、`$Prefix`、`$PrefixDebug`。
+- **`$Root`**：用 `$PSScriptRoot` 解析到仓库根（见第 2 节），**禁止**硬编码本机盘符。
+- **加载本机依赖配置**：在 `$Root` 赋值之后**必须**执行  
+  `. (Join-Path $Root 'thirdParty\thirdparty-load-config.ps1')`  
+  以便所有脚本统一从 `thirdParty/thirdparty-config.ps1` 读取 `$ThirdParty_*`；需要 OpenSSL 的脚本再解析 `OPENSSL_ROOT_DIR` / `$ThirdParty_OpenSslRoot`。
+- 可配置变量集中放在顶部：`$ProjName` 等；派生 `$Src`、`$Out`、`$Prefix`、`$PrefixDebug`。
+- **仓库外路径**：不得在脚本内写死预编译库路径；应使用 `thirdParty/thirdparty-config.ps1` 中的变量（或上游支持的环境变量，并在文档中说明优先级）。
 - 配置前若适用：`Test-Path -LiteralPath $Src`，不存在则 `Write-Error` 退出。
 - 创建 `$Out` 后 `Set-Location $Out`；配置、构建、安装命令使用 `& cmake ...`，并在每步后检查 `$LASTEXITCODE`。
 - 可选工具路径（如 NASM）用 **可选变量** 控制，避免复制两套完整 `cmake` 参数；未设置时不传。
@@ -76,9 +96,9 @@
 当用户要求为 `source/<新文件夹>` 编写编译方案时：
 
 1. 阅读上游 `BUILDING.md`、`README`、顶层 `CMakeLists.txt` 或 `meson.build` 等，确认 **依赖**、**关键选项**、**是否支持静态+动态**、**测试命令**。
-2. 复制 `_TEMPLATE-windows.md` → `<文件夹名>-windows.md`，复制 `_TEMPLATE-build.ps1` → `<文件夹名>-build.ps1`，替换占位符与 CMake/构建命令。
+2. 复制 `_TEMPLATE-windows.md` → `<文件夹名>-windows.md`，复制 `_TEMPLATE-build.ps1` → `<文件夹名>-build.ps1`，替换占位符与 CMake/构建命令；若依赖新的仓库外路径，在 **`thirdParty/thirdparty-config.example.ps1`** 增加变量并在 **`thirdParty/thirdparty-config.ps1`**（本机）中填写。
 3. 按 **第 2 节** 默认目标检查：Release+Debug、静态+动态（若上游支持）、install 两步。
-4. 不新增与本任务无关的文档；不随意改用户已定的 `$Root` 以外的仓库结构约定。
+4. 不新增与本任务无关的文档；不随意改仓库结构约定（`source/`、`build/`、`lib/`、`thirdParty/thirdparty-config.example.ps1` 等）。
 
 ---
 

@@ -4,7 +4,9 @@
 
 $ErrorActionPreference = 'Stop'
 
-$Root = 'E:\projects\thirdParty'
+# Repository root: parent of source/ (this script lives in source/build-guide)
+$Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+. (Join-Path $Root 'thirdParty\thirdparty-load-config.ps1')
 $ProjName = 'highway-1.3.0'
 
 $Src = Join-Path $Root "source\$ProjName"

@@ -3,16 +3,26 @@
 # Run in "Developer PowerShell for VS 2022" (x64 host).
 #
 # Usage:
-#   Set-Location E:\projects\thirdParty\source\build-guide
+#   Set-Location <repo>\source\build-guide
 #   .\eclipse-paho_paho.mqtt.c-1.3.16-build.ps1
 
 $ErrorActionPreference = 'Stop'
 
-$Root = 'E:\projects\thirdParty'
+# Repository root: parent of source/ (this script lives in source/build-guide)
+$Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+. (Join-Path $Root 'thirdParty\thirdparty-load-config.ps1')
 $ProjName = 'eclipse-paho_paho.mqtt.c-1.3.16'
 
-# OpenSSL Win64 (CMake FindOpenSSL). Override if your layout differs.
-$OpenSslRoot = 'E:/ThirdParty/OpenSSL-Win64'
+# OPENSSL_ROOT_DIR env overrides thirdParty/thirdparty-config.ps1 (e.g. CI)
+$OpenSslRoot = $null
+if ($env:OPENSSL_ROOT_DIR -and $env:OPENSSL_ROOT_DIR.Trim()) {
+    $OpenSslRoot = ($env:OPENSSL_ROOT_DIR.Trim().TrimEnd('\') -replace '\\', '/')
+} elseif ($ThirdParty_OpenSslRoot -and $ThirdParty_OpenSslRoot.Trim()) {
+    $OpenSslRoot = ($ThirdParty_OpenSslRoot.Trim().TrimEnd('\') -replace '\\', '/')
+}
+if (-not $OpenSslRoot) {
+    Write-Error "OpenSSL: set ThirdParty_OpenSslRoot in thirdParty/thirdparty-config.ps1 or set environment OPENSSL_ROOT_DIR."
+}
 
 $Src = Join-Path $Root "source\$ProjName"
 $Out = Join-Path $Root "build\$ProjName"

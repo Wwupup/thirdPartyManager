@@ -1,2 +1,5 @@
 /build
 /lib
+
+# Machine-local copy of thirdParty/thirdparty-config.example.ps1 (absolute paths on this PC)
+/thirdParty/thirdparty-config.ps1
