@@ -61,13 +61,37 @@ export function PackageWorkbench({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ cmakeOptions: opts }),
       });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        scriptSync?: {
+          scriptRelPath: string;
+          scriptUpdated: boolean;
+          applied: string[];
+          skipped: string[];
+          warnings: string[];
+        };
+      };
       if (!res.ok) {
         setMsg(data.error ?? `HTTP ${res.status}`);
         return;
       }
+      const sc = data.scriptSync;
+      const lines: string[] = ['Saved YAML.'];
+      if (sc?.scriptUpdated) {
+        lines.push(`Updated ${sc.scriptRelPath}.`);
+      }
+      if (sc?.applied.length) {
+        lines.push(`Script -D updates: ${sc.applied.join('; ')}`);
+      }
+      if (sc?.skipped.length) {
+        lines.push(`No matching -D/param in script (left as-is): ${sc.skipped.join(', ')}`);
+      }
+      if (sc?.warnings?.length) {
+        lines.push(sc.warnings.join(' '));
+      }
       startTransition(() => {
-        setMsg('Saved to YAML.');
+        setMsg(lines.join('\n'));
       });
     } catch (e) {
       setMsg(e instanceof Error ? e.message : String(e));
@@ -97,8 +121,10 @@ export function PackageWorkbench({
           Config: <code>{configPath}</code>
         </p>
         <p className={styles.muted}>
-          Values are stored in this YAML only. Align <code>*-build.ps1</code> <code>-D</code> flags in{' '}
-          <code>source/build-guide/</code> when you change defaults for real builds.
+          <strong>Save</strong> writes wizard YAML and syncs the same CMake switches into{' '}
+          <code>{'source/build-guide/<projName>-build.ps1'}</code> using literal <code>-DVAR=ON|OFF</code> (and
+          string/path literals without <code>$</code> on the RHS), per{' '}
+          <code>source/build-guide/WIZARD-CMAKE-SYNC.md</code>. Unmatched ids are listed in the save message.
         </p>
       </header>
 
@@ -170,7 +196,9 @@ export function PackageWorkbench({
           <button type="button" className={styles.primaryBtn} disabled={saving || !dirty} onClick={() => void save()}>
             {busy ? 'Saving…' : 'Save CMake options'}
           </button>
-          {msg ? <span className={msg.startsWith('Saved') ? styles.okMsg : styles.err}>{msg}</span> : null}
+          {msg ? (
+            <span className={`${msg.startsWith('Saved') ? styles.okMsg : styles.err} ${styles.msgBlock}`}>{msg}</span>
+          ) : null}
         </div>
       </section>
     </div>

@@ -6,6 +6,8 @@
 # - First configure may download third-party blobs (e.g. IPP, FFmpeg wrapper) if WITH_* options stay enabled.
 # - Optional contrib: auto-detect source/opencv_contrib-<ver>/modules (same tag as main OpenCV preferred), or set
 #   environment variable OPENCV_EXTRA_MODULES_PATH to the contrib `modules` directory (absolute path).
+# - CMake feature toggles below use literal -DVAR=ON|OFF so `tools/build-wizard` Save can sync from
+#   source/build-guide/wizard/opencv-4.5.1.yaml (see source/build-guide/WIZARD-CMAKE-SYNC.md).
 
 $ErrorActionPreference = 'Stop'
 
@@ -90,6 +92,8 @@ if ($contribInfo) {
     Write-Host "Using extra modules path ($($contribInfo.Source)): $ExtraModulesArg"
 }
 
+Write-Host 'OpenCV: maintain -D toggles via build-wizard Save (wizard YAML + this script stay aligned).'
+
 function Invoke-OpenCvBuild {
     param(
         [Parameter(Mandatory)]
@@ -113,7 +117,7 @@ function Invoke-OpenCvBuild {
         "-DBUILD_SHARED_LIBS=$BuildSharedLibs",
         "-DCMAKE_INSTALL_PREFIX=$InstallPrefixRelease",
         # Typical desktop defaults: single world target on Windows, no tests/apps/docs/python/java
-        '-DBUILD_opencv_world=ON',
+        '-DBUILD_opencv_world=OFF',
         '-DBUILD_TESTS=OFF',
         '-DBUILD_PERF_TESTS=OFF',
         '-DBUILD_EXAMPLES=OFF',
@@ -127,11 +131,17 @@ function Invoke-OpenCvBuild {
         '-DWITH_CUDA=OFF',
         # Avoid Intel IPP auto-download on locked-down networks; remove this line if you want IPP.
         '-DWITH_IPP=OFF',
+        '-DWITH_FFMPEG=ON',
+        '-DBUILD_opencv_gapi=OFF',
         $Src
     )
 
     if ($ExtraModulesArg) {
         $configureArgs += "-DOPENCV_EXTRA_MODULES_PATH=$ExtraModulesArg"
+        # Literal ON/OFF for build-wizard sync (see WIZARD-CMAKE-SYNC.md); must match wizard YAML defaults.
+        $configureArgs += '-DBUILD_opencv_face=OFF'
+        $configureArgs += '-DBUILD_opencv_xfeatures2d=OFF'
+        $configureArgs += '-DBUILD_opencv_wechat_qrcode=OFF'
     }
 
     if ($NasmCompiler) {

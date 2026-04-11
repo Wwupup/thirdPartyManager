@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { loadPackageYamlByProjName } from '@/lib/loadPackageYaml';
+import { syncBuildScriptWithCmakeOptions } from '@/lib/syncBuildScriptCmakeOptions';
 import { validateFullCmakeOptions } from '@/lib/validateFullCmakeOptions';
 import { writePackageYaml } from '@/lib/writePackageYaml';
 
@@ -12,7 +13,7 @@ export async function PATCH(req: Request, ctx: Params) {
   let projName: string;
   try {
     const [params, parsed] = await Promise.all([ctx.params, req.json()]);
-    projName = params.projName;
+    projName = decodeURIComponent(params.projName);
     body = parsed;
   } catch {
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
@@ -39,5 +40,23 @@ export async function PATCH(req: Request, ctx: Params) {
     const msg = e instanceof Error ? e.message : String(e);
     return NextResponse.json({ error: msg }, { status: 500 });
   }
-  return NextResponse.json({ ok: true });
+
+  let scriptSync: ReturnType<typeof syncBuildScriptWithCmakeOptions>;
+  try {
+    scriptSync = syncBuildScriptWithCmakeOptions(projName, nextDoc);
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    return NextResponse.json({
+      ok: true,
+      scriptSync: {
+        scriptRelPath: `source/build-guide/${projName}-build.ps1`,
+        scriptUpdated: false,
+        applied: [],
+        skipped: [],
+        warnings: [`Failed to update build script: ${msg}`],
+      },
+    });
+  }
+
+  return NextResponse.json({ ok: true, scriptSync });
 }

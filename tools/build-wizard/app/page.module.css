@@ -129,6 +129,11 @@
   font-size: 0.875rem;
 }
 
+.msgBlock {
+  white-space: pre-wrap;
+  max-width: 100%;
+}
+
 .warn {
   color: var(--bw-warn);
   font-size: 0.875rem;

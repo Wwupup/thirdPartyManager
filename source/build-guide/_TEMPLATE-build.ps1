@@ -29,6 +29,8 @@ New-Item -ItemType Directory -Force -Path $Out | Out-Null
 Set-Location $Out
 
 # --- Configure (example: CMake — replace with upstream options) ---
+# If you add tools/build-wizard wizard YAML: use literal -DVAR=ON|OFF for every bool id you expose
+# (no $ on RHS). See source/build-guide/WIZARD-CMAKE-SYNC.md.
 $configureArgs = @(
     '-G', 'Visual Studio 17 2022',
     '-A', 'x64'

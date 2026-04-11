@@ -2,7 +2,7 @@
 
 本仓库用于存放常用第三方库的 **源码** 与在 **Windows x64 / Visual Studio 2022** 下的 **编译说明、构建脚本**。默认目标为 Release 与 Debug、静态与动态（在上游支持时）、并完成安装到约定前缀。
 
-更细的命名与脚本约定见仓库根目录 [`AGENTS.md`](AGENTS.md)。
+完整约定见 Cursor Skill **`thirdparty-windows-build`**：[`.cursor/skills/thirdparty-windows-build/SKILL.md`](.cursor/skills/thirdparty-windows-build/SKILL.md)；仓库根 [`AGENTS.md`](AGENTS.md) 为指向该 Skill 的**索引**。
 
 ---
 
@@ -38,14 +38,14 @@
 | Eclipse Paho MQTT C | `eclipse-paho_paho.mqtt.c-1.3.16` | MQTT C 客户端库 | [`source/build-guide/eclipse-paho_paho.mqtt.c-1.3.16-windows.md`](source/build-guide/eclipse-paho_paho.mqtt.c-1.3.16-windows.md) | [`source/build-guide/eclipse-paho_paho.mqtt.c-1.3.16-build.ps1`](source/build-guide/eclipse-paho_paho.mqtt.c-1.3.16-build.ps1) |
 | Eclipse Paho MQTT C++ | `paho.mqtt.cpp-1.6.0` | MQTT C++ 客户端（依赖 Paho C） | [`source/build-guide/paho.mqtt.cpp-1.6.0-windows.md`](source/build-guide/paho.mqtt.cpp-1.6.0-windows.md) | [`source/build-guide/paho.mqtt.cpp-1.6.0-build.ps1`](source/build-guide/paho.mqtt.cpp-1.6.0-build.ps1) |
 
-新增库时：复制 `source/build-guide/_TEMPLATE-windows.md` 与 `_TEMPLATE-build.ps1` 并按 [`AGENTS.md`](AGENTS.md) 填写；**完成后请在本表增加一行**，便于检索。
+新增库时：复制 `source/build-guide/_TEMPLATE-windows.md` 与 `_TEMPLATE-build.ps1`，并按 Skill **`thirdparty-windows-build`**（[`.cursor/skills/thirdparty-windows-build/SKILL.md`](.cursor/skills/thirdparty-windows-build/SKILL.md)）落地；**完成后请在本表增加一行**，便于检索。
 
 ---
 
 ## 用法（推荐）
 
 1. 安装 **Visual Studio 2022**（含「使用 C++ 的桌面开发」）与 **CMake**（若未随 VS 安装则单独安装）。
-2. 在仓库根目录的 **`thirdParty`** 文件夹内，将 [`thirdParty/thirdparty-config.example.ps1`](thirdParty/thirdparty-config.example.ps1) 复制为 **`thirdparty-config.ps1`**（该文件已列入 `.gitignore`，不提交），并按本机情况填写其中的 **`$ThirdParty_*`**（如 OpenSSL、可选 NASM）。详见 [`AGENTS.md`](AGENTS.md) 第 2.1 节。
+2. 在仓库根目录的 **`thirdParty`** 文件夹内，将 [`thirdParty/thirdparty-config.example.ps1`](thirdParty/thirdparty-config.example.ps1) 复制为 **`thirdparty-config.ps1`**（该文件已列入 `.gitignore`，不提交），并按本机情况填写其中的 **`$ThirdParty_*`**（如 OpenSSL、可选 NASM）。详见 Skill **`thirdparty-windows-build`** 中 **§2.1 仓库外依赖路径**。
 3. 打开 **Developer PowerShell for VS 2022**（x64）。各 `*-build.ps1` 会根据脚本所在路径自动解析仓库根目录（`source/build-guide` 的上两级），一般无需设置 `$Root`；依赖路径统一从 **`thirdParty/thirdparty-config.ps1`** 经 [`thirdParty/thirdparty-load-config.ps1`](thirdParty/thirdparty-load-config.ps1) 加载。
 4. 若首次在本机运行脚本，可能需要允许当前用户执行脚本：
    ```powershell
@@ -70,7 +70,7 @@
 - 勾选或填写 **`source/build-guide/wizard/<projName>.yaml`** 中的 CMake 相关意向（`schemaVersion: 2`），保存后直接写回该 YAML；
 - 在单独页面编辑本机 **`thirdParty/thirdparty-config.ps1`**（若不存在则从 `thirdparty-config.example.ps1` 预填）。
 
-该工具**不替代**各库的 **`*-build.ps1`** 实际编译流程；真实构建仍按上一节在 **Developer PowerShell for VS 2022** 中执行脚本。修改 YAML 中的默认开关或路径后，若要与脚本行为一致，请自行对照更新对应 **`*-build.ps1`** 中的 `-D` 等参数。
+该工具**不替代**各库的 **`*-build.ps1`** 实际编译流程；真实构建仍按上一节在 **Developer PowerShell for VS 2022** 中执行脚本。**Save** 会按 [`WIZARD-CMAKE-SYNC.md`](source/build-guide/WIZARD-CMAKE-SYNC.md) 尽量同步 **`cmakeOptions`** 到同名的 **`*-build.ps1`** 字面量 **`-D`**（详见 Skill **`thirdparty-windows-build`** §6）。
 
 ### 环境与启动
 
@@ -90,16 +90,17 @@
 ### 界面说明
 
 - **Packages**：列出在 `source/` 下一级存在源码目录、且在 **`source/build-guide/wizard/`** 中存在同名 **`*.yaml`** 且通过校验的包；点 **Open** 进入工作台。
-- **包工作台**：页面中展示文档 Markdown；**在 PowerShell 中运行构建脚本** 区块提供可编辑预览的 **`Set-Location` + `.\<projName>-build.ps1`** 命令，点 **复制命令** 后粘贴到「适用于 VS 2022 的开发者 PowerShell」即可执行；**CMake options** 按 YAML 渲染，**Save** 写回 **`source/build-guide/wizard/<projName>.yaml`**。
+- **包工作台**：页面中展示文档 Markdown；**在 PowerShell 中运行构建脚本** 区块提供可编辑预览的 **`Set-Location` + `.\<projName>-build.ps1`** 命令，点 **复制命令** 后粘贴到「适用于 VS 2022 的开发者 PowerShell」即可执行；**CMake options** 按 YAML 渲染，**Save** 写回 **`source/build-guide/wizard/<projName>.yaml`**，并尽量把相同开关同步进 **`source/build-guide/<projName>-build.ps1`** 中对应的 **`-D…=ON|OFF`**（保存结果里会列出未在脚本中找到的项）。
 - **thirdparty-config.ps1**（顶栏链接）：编辑本机依赖路径脚本并保存到 **`thirdParty/thirdparty-config.ps1`**。
 
 ### 新增向导包（概要）
 
-在已有 **`source/<projName>/`** 与 **`source/build-guide/<projName>-windows.md`**、**`*-build.ps1`** 的前提下，按 [`tools/build-wizard/schema/package.schema.json`](tools/build-wizard/schema/package.schema.json) 新增 **`source/build-guide/wizard/<projName>.yaml`**（`projName` 与源码文件夹名一致）。字段说明与约定见 [`tools/build-wizard/README.md`](tools/build-wizard/README.md) 与仓库根目录 [`AGENTS.md`](AGENTS.md)。
+在已有 **`source/<projName>/`** 与 **`source/build-guide/<projName>-windows.md`**、**`*-build.ps1`** 的前提下，按 [`tools/build-wizard/schema/package.schema.json`](tools/build-wizard/schema/package.schema.json) 新增 **`source/build-guide/wizard/<projName>.yaml`**（`projName` 与源码文件夹名一致）。**`*-build.ps1` 与向导的 `-D` 同步约定**见 [`source/build-guide/WIZARD-CMAKE-SYNC.md`](source/build-guide/WIZARD-CMAKE-SYNC.md)。其余说明见 [`tools/build-wizard/README.md`](tools/build-wizard/README.md) 与 Skill **`thirdparty-windows-build`**（[`.cursor/skills/thirdparty-windows-build/SKILL.md`](.cursor/skills/thirdparty-windows-build/SKILL.md)）。
 
 ---
 
 ## 参考
 
-- 维护约定与默认构建目标：[`AGENTS.md`](AGENTS.md)
+- **完整维护约定**（路径、文档结构、脚本、`thirdParty`、向导流程）：Cursor Skill **`thirdparty-windows-build`** — [`.cursor/skills/thirdparty-windows-build/SKILL.md`](.cursor/skills/thirdparty-windows-build/SKILL.md)
+- 仓库根索引（指向 Skill）：[`AGENTS.md`](AGENTS.md)
 - 构建向导细节与英文说明：[`tools/build-wizard/README.md`](tools/build-wizard/README.md)

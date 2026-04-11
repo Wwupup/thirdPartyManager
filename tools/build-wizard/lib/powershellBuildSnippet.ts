@@ -29,7 +29,7 @@ export function getPowerShellBuildSnippet(projName: string): PowerShellBuildSnip
   const guidePosix = guideAbs.replace(/\\/g, '/');
   const guideQuoted = escapePsSingleQuoted(guidePosix);
   const snippet = [
-    '# Developer PowerShell for VS 2022 (x64) recommended (see AGENTS.md).',
+    '# Developer PowerShell for VS 2022 (x64) recommended (see repo Skill thirdparty-windows-build).',
     `Set-Location '${guideQuoted}'`,
     `.\\${fileName}`,
   ].join('\n');

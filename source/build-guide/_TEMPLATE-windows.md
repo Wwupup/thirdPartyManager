@@ -30,7 +30,7 @@
 
 仓库内脚本：`source/build-guide/<源码文件夹名>-build.ps1`
 
-1. 在仓库根目录的 **`thirdParty`** 文件夹内，从 **`thirdparty-config.example.ps1`** 复制 **`thirdparty-config.ps1`**（见根目录 `README.md` / `AGENTS.md`）；按需填写 **`$ThirdParty_*`**。将脚本中的 **`$ProjName`** 改为实际源码文件夹名。
+1. 在仓库根目录的 **`thirdParty`** 文件夹内，从 **`thirdparty-config.example.ps1`** 复制 **`thirdparty-config.ps1`**（见根目录 `README.md` 与 Cursor Skill **`thirdparty-windows-build`**）；按需填写 **`$ThirdParty_*`**。将脚本中的 **`$ProjName`** 改为实际源码文件夹名。
 2. 在 **Developer PowerShell for VS 2022** 中执行：
 
 ```powershell
