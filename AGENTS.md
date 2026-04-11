@@ -118,3 +118,5 @@
 新增库时应对照其完整度（逐步执行、install、双前缀安装）。
 
 若上游 **单次 CMake 配置只能选静态或动态**（如 Assimp、Highway 的 `BUILD_SHARED_LIBS`），可拆成 `build/<项目名>/shared` 与 `build/<项目名>/static` 两次配置，并为静态/动态使用 **不同的安装前缀**，避免同名 `.lib` 覆盖。参考：`source/build-guide/assimp-6.0.4-windows.md`、`source/build-guide/highway-1.3.0-windows.md`。
+
+- `source/build-guide/opencv-4.5.1-windows.md` / `opencv-4.5.1-build.ps1`（OpenCV：`BUILD_SHARED_LIBS` 双配置、`BUILD_opencv_world`、四前缀安装）
