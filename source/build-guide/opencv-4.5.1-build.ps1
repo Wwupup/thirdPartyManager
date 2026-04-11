@@ -4,7 +4,8 @@
 #
 # Notes:
 # - First configure may download third-party blobs (e.g. IPP, FFmpeg wrapper) if WITH_* options stay enabled.
-# - Optional sibling contrib tree: source/opencv_contrib-4.5.1/modules (auto-detected when present).
+# - Optional contrib: auto-detect source/opencv_contrib-<ver>/modules (same tag as main OpenCV preferred), or set
+#   environment variable OPENCV_EXTRA_MODULES_PATH to the contrib `modules` directory (absolute path).
 
 $ErrorActionPreference = 'Stop'
 
@@ -27,11 +28,66 @@ if (-not (Test-Path -LiteralPath $Src)) {
     Write-Error "Source directory not found: $Src"
 }
 
-$ContribModules = Join-Path $Root 'source\opencv_contrib-4.5.1\modules'
+function Get-OpenCvContribModulesPath {
+    param(
+        [Parameter(Mandatory)][string] $RepoRoot,
+        [Parameter(Mandatory)][string] $MainOpenCvFolderName
+    )
+    $envPath = $env:OPENCV_EXTRA_MODULES_PATH
+    if ($envPath -and $envPath.Trim()) {
+        $p = $envPath.Trim()
+        if (-not (Test-Path -LiteralPath $p)) {
+            Write-Error "OPENCV_EXTRA_MODULES_PATH is set but path not found: $p"
+        }
+        return @{ Path = $p; Source = 'env:OPENCV_EXTRA_MODULES_PATH' }
+    }
+
+    $openCvVersion = $null
+    if ($MainOpenCvFolderName -match '(?i)^opencv-(.+)$') {
+        $openCvVersion = $Matches[1]
+    }
+
+    $sourceRoot = Join-Path $RepoRoot 'source'
+    $exact = if ($openCvVersion) {
+        Join-Path $sourceRoot "opencv_contrib-$openCvVersion\modules"
+    } else { $null }
+
+    if ($exact -and (Test-Path -LiteralPath $exact)) {
+        return @{ Path = $exact; Source = 'matched OpenCV tag' }
+    }
+
+    $contribRoots = @(
+        Get-ChildItem -LiteralPath $sourceRoot -Directory -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -like 'opencv_contrib-*' }
+    )
+    $candidates = @(
+        foreach ($d in $contribRoots) {
+            $m = Join-Path $d.FullName 'modules'
+            if (Test-Path -LiteralPath $m) { [PSCustomObject]@{ FullName = $m; Folder = $d.Name } }
+        }
+    )
+
+    if ($candidates.Count -eq 0) {
+        return $null
+    }
+    if ($candidates.Count -gt 1) {
+        $names = ($candidates.Folder -join ', ')
+        Write-Error "Multiple opencv_contrib trees under source/: $names. Keep only one, or set OPENCV_EXTRA_MODULES_PATH to the desired .../modules directory."
+    }
+
+    $only = $candidates[0].FullName
+    $folder = $candidates[0].Folder
+    if ($openCvVersion -and $folder -ne "opencv_contrib-$openCvVersion") {
+        Write-Warning "Contrib folder '$folder' does not match main OpenCV folder '$MainOpenCvFolderName'. Use the same release tag for opencv and opencv_contrib (recommended: opencv_contrib-$openCvVersion); mixed versions often fail CMake or the build."
+    }
+    return @{ Path = $only; Source = "auto: $folder" }
+}
+
+$contribInfo = Get-OpenCvContribModulesPath -RepoRoot $Root -MainOpenCvFolderName $ProjName
 $ExtraModulesArg = $null
-if (Test-Path -LiteralPath $ContribModules) {
-    $ExtraModulesArg = (($ContribModules -replace '\\', '/'))
-    Write-Host "Using extra modules path: $ExtraModulesArg"
+if ($contribInfo) {
+    $ExtraModulesArg = ($contribInfo.Path -replace '\\', '/')
+    Write-Host "Using extra modules path ($($contribInfo.Source)): $ExtraModulesArg"
 }
 
 function Invoke-OpenCvBuild {

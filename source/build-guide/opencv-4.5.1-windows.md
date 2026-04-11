@@ -18,7 +18,8 @@ OpenCV 使用 **CMake**（要求 **3.5.1+**；建议使用与 **Visual Studio 20
 | **网络** | 本仓库脚本默认 **`-DWITH_IPP=OFF`**，减少首次配置时的自动下载；若需要 IPP 加速，请从 `opencv-4.5.1-build.ps1` 中移除该选项并接受可能的联网下载 |
 | **NASM（可选）** | 部分 SIMD 路径可受益；在 `thirdParty/thirdparty-config.ps1` 中设置 **`$ThirdParty_NasmCompiler`**（见示例 `thirdparty-config.example.ps1`） |
 | **FFmpeg（可选）** | 若希望 CMake 在系统/前缀中查找 FFmpeg，可设置 **`$ThirdParty_FFmpegRoot`**；脚本会传入 **`CMAKE_PREFIX_PATH`**（空则省略） |
-| **opencv_contrib（可选）** | 若与本仓库并列放置 **`source/opencv_contrib-4.5.1/modules`**，脚本会自动加入 **`OPENCV_EXTRA_MODULES_PATH`** |
+| **opencv_contrib（可选）** | 与主源码**同一次发行 / 同 tag** 的 contrib（推荐目录名 **`source/opencv_contrib-4.5.1`**，其中含 **`modules`**）。脚本会**自动检测**并设置 **`OPENCV_EXTRA_MODULES_PATH`**；详见下文「contrib 与版本」 |
+| **环境变量 `OPENCV_EXTRA_MODULES_PATH`（可选）** | 若设置，须为 contrib 下 **`modules`** 目录的**绝对路径**；脚本**优先**使用该路径，不再扫描 `source/opencv_contrib-*` |
 
 在 **Developer PowerShell for VS 2022** 中操作。若使用普通 PowerShell，需先加载 MSVC 环境（如 `vcvars64.bat`）。
 
@@ -31,6 +32,7 @@ OpenCV 使用 **CMake**（要求 **3.5.1+**；建议使用与 **Visual Studio 20
 | 用途 | 路径 |
 |------|------|
 | 源码 | `{ROOT}\source\opencv-4.5.1` |
+| contrib（可选，与主库同为 4.5.1） | `{ROOT}\source\opencv_contrib-4.5.1\modules`（由脚本自动检测或环境变量，见 2.3 节） |
 | 构建（动态） | `{ROOT}\build\opencv-4.5.1\shared` |
 | 构建（静态） | `{ROOT}\build\opencv-4.5.1\static` |
 | 安装（动态 Release / Debug） | `{ROOT}\lib\opencv-4.5.1\vs2022-x64-release`、`...\vs2022-x64-debug` |
@@ -59,8 +61,21 @@ Set-Location E:\projects\thirdParty\source\build-guide
 
 脚本中还默认：`BUILD_opencv_world=ON`、`BUILD_TESTS`/`BUILD_PERF_TESTS`/`BUILD_EXAMPLES`/`BUILD_DOCS`/`BUILD_opencv_apps`/`BUILD_JAVA`/`BUILD_opencv_python2`/`BUILD_opencv_python3` 关闭，`BUILD_WITH_STATIC_CRT=OFF`（与常见 **`/MD`** 动态 CRT 一致），`WITH_CUDA=OFF`，`WITH_IPP=OFF`。需要时在 `opencv-4.5.1-build.ps1` 中增删 `-D...` 参数。
 
-**contrib**：若 contrib 目录名或布局不同，可手动在 `cmake` 配置阶段设置  
-`-DOPENCV_EXTRA_MODULES_PATH=<path-to-contrib>/modules`（多个路径可用分号分隔，按上游说明）。
+### 2.3 contrib 与版本（`OPENCV_EXTRA_MODULES_PATH`）
+
+OpenCV 官方要求 **`opencv` 与 `opencv_contrib` 使用同一版本（同一 tag）**，否则 CMake 或编译阶段常出现模块缺失、API 不匹配等问题。本仓库主源码为 **4.5.1** 时，contrib 请优先使用 **`opencv_contrib-4.5.1`**（解压到 `source/opencv_contrib-4.5.1`，使存在目录 **`source/opencv_contrib-4.5.1/modules`**）。
+
+**`opencv-4.5.1-build.ps1` 的检测顺序：**
+
+1. 若设置了环境变量 **`OPENCV_EXTRA_MODULES_PATH`**（指向某一 contrib 下的 **`modules`** 目录的绝对路径），则**仅使用该路径**（便于 CI 或多套 contrib 切换）。  
+2. 否则若存在 **`source/opencv_contrib-4.5.1/modules`**，则自动使用（与主版本一致，无额外警告）。  
+3. 否则若在 **`source/`** 下**恰好只有一个**名匹配 **`opencv_contrib-*`** 的目录且其中存在 **`modules`**，则自动使用该路径；若该目录名**不是** `opencv_contrib-4.5.1`，脚本会打印 **英文警告**，提示应与主版本对齐。  
+4. 若存在**多个** `source/opencv_contrib-*`，脚本会**报错退出**，避免误选；请只保留所需一套，或改用 **`OPENCV_EXTRA_MODULES_PATH`** 明确指定。
+
+按上述布局放置 **`source/opencv_contrib-4.5.1`**（内含 **`modules`**）时，会命中第 2 步，与主库 **4.5.1** 对齐且无版本警告。若将来改用其它 tag 的 contrib，目录名仍须与主源码 OpenCV 版本一致（或仅用环境变量显式指定路径）。
+
+自行执行 `cmake` 时，等价选项为  
+`-DOPENCV_EXTRA_MODULES_PATH=<path-to-contrib>/modules`（Windows 上多个路径可用**分号**分隔，见上游说明）。
 
 ---
 
@@ -76,7 +91,7 @@ Set-Location E:\projects\thirdParty\source\build-guide
 | `BUILD_JAVA` / `BUILD_opencv_python*` | `OFF` | 避免依赖 JDK / Python 开发环境 |
 | `WITH_CUDA` | `OFF` | 不探测 CUDA；若本机已装 CUDA 可自行改为 `ON` 并配置工具链 |
 | `WITH_IPP` | 脚本 **`OFF`**（与 CMake 行一致） | 脚本为离线友好默认关闭；删除该行可恢复上游自动探测/下载行为 |
-| `OPENCV_EXTRA_MODULES_PATH` | 检测到 contrib 时自动设置 | contrib 额外模块路径 |
+| `OPENCV_EXTRA_MODULES_PATH` | 由脚本按 2.3 节规则设置，或由环境变量覆盖 | contrib 额外模块路径（须指向 **`.../modules`**） |
 
 更多选项见官方 [Configuration parameters](https://docs.opencv.org/4.5.1/db/d05/tutorial_config_reference.html) 或使用 `cmake-gui` 浏览缓存。
 
@@ -111,6 +126,7 @@ ctest -C Release --output-on-failure
 ## 6. 参考
 
 - 上游安装指南：<https://docs.opencv.org/4.5.1/d3/d52/tutorial_windows_install.html>  
+- contrib 源码（与主库**同 tag**）：<https://github.com/opencv/opencv_contrib/releases>（例如 **4.5.1** 与 `opencv-4.5.1` 配套）  
 - 本仓库约定：根目录 `AGENTS.md`  
 - 本仓库脚本：`source/build-guide/opencv-4.5.1-build.ps1`  
 - 类似「双配置 + 四前缀」示例：`source/build-guide/assimp-6.0.4-windows.md`

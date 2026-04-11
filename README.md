@@ -13,11 +13,12 @@
 | 第三方源码 | `source/<源码文件夹名>/` |
 | Windows 编译说明 | `source/build-guide/<源码文件夹名>-windows.md` |
 | 构建脚本 | `source/build-guide/<源码文件夹名>-build.ps1` |
+| 构建向导包配置（CMake 意向，YAML） | `source/build-guide/wizard/<源码文件夹名>.yaml`（与说明、脚本同属 `build-guide`，可选） |
 | CMake 生成目录（示例） | `build/<源码文件夹名>/` |
 | 安装前缀（示例） | `lib/<源码文件夹名>/vs2022-x64-release` 与 `lib/<源码文件夹名>/vs2022-x64-debug` |
 | 本机依赖路径配置（示例 / 本机） | `thirdParty/thirdparty-config.example.ps1` / `thirdParty/thirdparty-config.ps1`（不入库） |
 
-`<源码文件夹名>` 在源码目录与 `build-guide` 文件名中保持一致，便于检索。
+`<源码文件夹名>` 在源码目录与 `build-guide` 下的文档、脚本及 **`wizard` YAML** 中保持一致，便于检索。
 
 ---
 
@@ -61,6 +62,44 @@
 
 ---
 
+## 构建向导（可选，Web）
+
+[`tools/build-wizard/`](tools/build-wizard) 提供基于 **Next.js** 的本地网页工具，用于：
+
+- 在浏览器中阅读 **`source/build-guide/*-windows.md`** 等 Markdown 说明；
+- 勾选或填写 **`source/build-guide/wizard/<projName>.yaml`** 中的 CMake 相关意向（`schemaVersion: 2`），保存后直接写回该 YAML；
+- 在单独页面编辑本机 **`thirdParty/thirdparty-config.ps1`**（若不存在则从 `thirdparty-config.example.ps1` 预填）。
+
+该工具**不替代**各库的 **`*-build.ps1`** 实际编译流程；真实构建仍按上一节在 **Developer PowerShell for VS 2022** 中执行脚本。修改 YAML 中的默认开关或路径后，若要与脚本行为一致，请自行对照更新对应 **`*-build.ps1`** 中的 `-D` 等参数。
+
+### 环境与启动
+
+1. 安装 **Node.js**（建议 LTS），本机需能运行 `npm`。
+2. 在仓库根目录下进入向导目录并安装依赖、启动开发服务：
+
+   ```powershell
+   Set-Location <仓库根>\tools\build-wizard
+   npm install
+   npm run dev
+   ```
+
+3. 浏览器访问 **`http://localhost:3000`**。
+
+若启动进程的工作目录不是 `tools/build-wizard`，可设置环境变量 **`THIRD_PARTY_REPO_ROOT`** 为仓库根目录的绝对路径，以便正确解析 `source/`、`thirdParty/` 与 `wizard` 下的文件。
+
+### 界面说明
+
+- **Packages**：列出在 `source/` 下一级存在源码目录、且在 **`source/build-guide/wizard/`** 中存在同名 **`*.yaml`** 且通过校验的包；点 **Open** 进入工作台。
+- **包工作台**：页面中展示文档 Markdown；**在 PowerShell 中运行构建脚本** 区块提供可编辑预览的 **`Set-Location` + `.\<projName>-build.ps1`** 命令，点 **复制命令** 后粘贴到「适用于 VS 2022 的开发者 PowerShell」即可执行；**CMake options** 按 YAML 渲染，**Save** 写回 **`source/build-guide/wizard/<projName>.yaml`**。
+- **thirdparty-config.ps1**（顶栏链接）：编辑本机依赖路径脚本并保存到 **`thirdParty/thirdparty-config.ps1`**。
+
+### 新增向导包（概要）
+
+在已有 **`source/<projName>/`** 与 **`source/build-guide/<projName>-windows.md`**、**`*-build.ps1`** 的前提下，按 [`tools/build-wizard/schema/package.schema.json`](tools/build-wizard/schema/package.schema.json) 新增 **`source/build-guide/wizard/<projName>.yaml`**（`projName` 与源码文件夹名一致）。字段说明与约定见 [`tools/build-wizard/README.md`](tools/build-wizard/README.md) 与仓库根目录 [`AGENTS.md`](AGENTS.md)。
+
+---
+
 ## 参考
 
 - 维护约定与默认构建目标：[`AGENTS.md`](AGENTS.md)
+- 构建向导细节与英文说明：[`tools/build-wizard/README.md`](tools/build-wizard/README.md)
