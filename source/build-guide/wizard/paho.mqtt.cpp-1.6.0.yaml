@@ -1,0 +1,42 @@
+schemaVersion: 2
+projName: paho.mqtt.cpp-1.6.0
+displayName: Eclipse Paho MQTT C++ 1.6.0
+docs:
+  buildGuideMd: source/build-guide/paho.mqtt.cpp-1.6.0-windows.md
+cmakeOptionDefs:
+  - id: PAHO_WITH_MQTT_C
+    type: bool
+    label: 内置编译 Paho C
+    help: 本仓库方案为 OFF：使用已安装的 Paho C（CMAKE_PREFIX_PATH 指向其 Release/Debug 前缀）。
+  - id: PAHO_BUILD_SHARED
+    type: bool
+    label: 动态库
+    help: 生成 C++ 绑定 DLL。
+  - id: PAHO_BUILD_STATIC
+    type: bool
+    label: 静态库
+    help: 生成静态 .lib。
+  - id: PAHO_WITH_SSL
+    type: bool
+    label: 启用 SSL
+    help: 与 Paho C 的 OpenSSL 根路径一致（thirdparty-config / OPENSSL_ROOT_DIR）。
+  - id: PAHO_BUILD_TESTS
+    type: bool
+    label: 编译测试
+    help: 单元测试；日常可关。
+  - id: PAHO_BUILD_EXAMPLES
+    type: bool
+    label: 编译示例
+    help: 示例程序；不需要时可关。
+  - id: PAHO_BUILD_DOCUMENTATION
+    type: bool
+    label: 生成文档
+    help: 一般关闭。
+cmakeOptions:
+  PAHO_WITH_MQTT_C: false
+  PAHO_BUILD_SHARED: true
+  PAHO_BUILD_STATIC: true
+  PAHO_WITH_SSL: true
+  PAHO_BUILD_TESTS: false
+  PAHO_BUILD_EXAMPLES: false
+  PAHO_BUILD_DOCUMENTATION: false

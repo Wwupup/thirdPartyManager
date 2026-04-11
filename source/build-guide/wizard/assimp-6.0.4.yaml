@@ -1,0 +1,27 @@
+schemaVersion: 2
+projName: assimp-6.0.4
+displayName: Assimp 6.0.4
+docs:
+  buildGuideMd: source/build-guide/assimp-6.0.4-windows.md
+cmakeOptionDefs:
+  - id: ASSIMP_BUILD_TESTS
+    type: bool
+    label: 编译测试
+    help: 打开会编 assimp 单元测试，显著增加时间；脚本默认关。
+  - id: ASSIMP_WARNINGS_AS_ERRORS
+    type: bool
+    label: 警告视为错误
+    help: 打开后工具链升级易导致失败；脚本默认关以降低维护成本。
+  - id: ASSIMP_BUILD_ASSIMP_TOOLS
+    type: bool
+    label: 命令行工具
+    help: 如 assimp_cmd；不需要命令行转换网格时可关。
+  - id: ASSIMP_BUILD_SAMPLES
+    type: bool
+    label: 示例程序
+    help: 官方示例；仅当需要参考或演示时打开。
+cmakeOptions:
+  ASSIMP_BUILD_TESTS: false
+  ASSIMP_WARNINGS_AS_ERRORS: false
+  ASSIMP_BUILD_ASSIMP_TOOLS: false
+  ASSIMP_BUILD_SAMPLES: false

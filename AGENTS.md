@@ -11,6 +11,7 @@
 | 源码目录 | `source/<源码文件夹名>/`（与上游解压目录名一致，常带版本号） |
 | 编译说明 | `source/build-guide/<源码文件夹名>-windows.md` |
 | 构建脚本 | `source/build-guide/<源码文件夹名>-build.ps1` |
+| 构建向导包配置（YAML，`schemaVersion: 2`） | `source/build-guide/wizard/<源码文件夹名>.yaml`（与上两项同属 build-guide，供 Skill / 网页维护 CMake 意向） |
 | 构建产物（约定） | `{ROOT}/build/<源码文件夹名>/` |
 | 安装产物（约定） | `{ROOT}/lib/<源码文件夹名>/vs2022-x64-release` 与 `.../vs2022-x64-debug` |
 | 仓库外依赖配置（示例，可提交） | `{ROOT}/thirdParty/thirdparty-config.example.ps1` |
@@ -120,3 +121,4 @@
 若上游 **单次 CMake 配置只能选静态或动态**（如 Assimp、Highway 的 `BUILD_SHARED_LIBS`），可拆成 `build/<项目名>/shared` 与 `build/<项目名>/static` 两次配置，并为静态/动态使用 **不同的安装前缀**，避免同名 `.lib` 覆盖。参考：`source/build-guide/assimp-6.0.4-windows.md`、`source/build-guide/highway-1.3.0-windows.md`。
 
 - `source/build-guide/opencv-4.5.1-windows.md` / `opencv-4.5.1-build.ps1`（OpenCV：`BUILD_SHARED_LIBS` 双配置、`BUILD_opencv_world`、四前缀安装）
+- **构建向导（可选）：** `tools/build-wizard/`（Next.js：阅读 `*-windows.md`、读写 **`source/build-guide/wizard/<projName>.yaml`**、编辑 `thirdParty/thirdparty-config.ps1`；说明见 `tools/build-wizard/README.md`）

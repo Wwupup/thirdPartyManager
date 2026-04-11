@@ -1,0 +1,39 @@
+{
+  "title": "thirdParty build-wizard package (v2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "projName", "displayName", "docs", "cmakeOptionDefs", "cmakeOptions"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 2 },
+    "projName": { "type": "string", "minLength": 1 },
+    "displayName": { "type": "string", "minLength": 1 },
+    "docs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["buildGuideMd"],
+      "properties": {
+        "buildGuideMd": { "type": "string", "minLength": 1 },
+        "extraReadmes": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "cmakeOptionDefs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "type"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "label": { "type": "string" },
+          "help": { "type": "string" },
+          "type": { "type": "string", "enum": ["bool", "path", "string"] }
+        }
+      }
+    },
+    "cmakeOptions": { "type": "object", "additionalProperties": true }
+  }
+}

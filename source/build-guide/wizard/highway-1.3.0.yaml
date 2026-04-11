@@ -1,0 +1,22 @@
+schemaVersion: 2
+projName: highway-1.3.0
+displayName: Google Highway 1.3.0
+docs:
+  buildGuideMd: source/build-guide/highway-1.3.0-windows.md
+cmakeOptionDefs:
+  - id: HWY_ENABLE_TESTS
+    type: bool
+    label: 编译测试
+    help: Highway 自带测试；日常集成可关。
+  - id: HWY_ENABLE_EXAMPLES
+    type: bool
+    label: 示例
+    help: 示例程序；不需要时可关。
+  - id: HWY_ENABLE_INSTALL
+    type: bool
+    label: 生成 install 规则
+    help: 本仓库要求能 cmake --install；请保持 ON，除非你在做临时实验。
+cmakeOptions:
+  HWY_ENABLE_TESTS: false
+  HWY_ENABLE_EXAMPLES: false
+  HWY_ENABLE_INSTALL: true

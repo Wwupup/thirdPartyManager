@@ -1,0 +1,67 @@
+schemaVersion: 2
+projName: opencv-4.5.1
+displayName: OpenCV 4.5.1
+docs:
+  buildGuideMd: source/build-guide/opencv-4.5.1-windows.md
+cmakeOptionDefs:
+  - id: BUILD_opencv_world
+    type: bool
+    label: 单库 opencv_world
+    help: ON 时多数模块打进一个 world DLL，部署简单；OFF 则按模块多 DLL。
+  - id: BUILD_TESTS
+    type: bool
+    label: 准确度测试
+    help: 编 OpenCV 自带测试，体量大；日常可关。
+  - id: BUILD_PERF_TESTS
+    type: bool
+    label: 性能测试
+    help: 性能基准；一般关。
+  - id: BUILD_EXAMPLES
+    type: bool
+    label: 示例
+    help: samples 等示例工程；不需要时关。
+  - id: BUILD_DOCS
+    type: bool
+    label: 文档
+    help: 需要 Doxygen 等；通常关。
+  - id: BUILD_opencv_apps
+    type: bool
+    label: 应用程序
+    help: opencv_apps 等工具；不需要 UI/工具时关。
+  - id: BUILD_JAVA
+    type: bool
+    label: Java 绑定
+    help: 需要 JDK 与 ant 等；不用 Java 时请关。
+  - id: BUILD_opencv_python2
+    type: bool
+    label: Python2 绑定
+    help: 已极少使用；建议关。
+  - id: BUILD_opencv_python3
+    type: bool
+    label: Python3 绑定
+    help: 需要 Python 开发头文件；不用 Python 时请关。
+  - id: BUILD_WITH_STATIC_CRT
+    type: bool
+    label: 静态 MSVC 运行库 (/MT)
+    help: OFF 表示动态 CRT（/MD），与本仓库其它 VS2022 库混链更省事。
+  - id: WITH_CUDA
+    type: bool
+    label: CUDA
+    help: 需要本机 CUDA 工具链；无 NVIDIA 或未装 CUDA 时请关。
+  - id: WITH_IPP
+    type: bool
+    label: Intel IPP
+    help: ON 时可能自动下载 IPP；离线或内网环境建议关。
+cmakeOptions:
+  BUILD_opencv_world: true
+  BUILD_TESTS: false
+  BUILD_PERF_TESTS: false
+  BUILD_EXAMPLES: false
+  BUILD_DOCS: false
+  BUILD_opencv_apps: false
+  BUILD_JAVA: false
+  BUILD_opencv_python2: false
+  BUILD_opencv_python3: false
+  BUILD_WITH_STATIC_CRT: false
+  WITH_CUDA: false
+  WITH_IPP: false

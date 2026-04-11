@@ -1,0 +1,22 @@
+schemaVersion: 2
+projName: zlib-1.3.2
+displayName: zlib 1.3.2
+docs:
+  buildGuideMd: source/build-guide/zlib-1.3.2-windows.md
+cmakeOptionDefs:
+  - id: ZLIB_BUILD_SHARED
+    type: bool
+    label: 编译动态库
+    help: 生成 DLL 与导入库；与静态库可同时为 ON（本仓库默认两者都开）。
+  - id: ZLIB_BUILD_STATIC
+    type: bool
+    label: 编译静态库
+    help: 生成 .lib 静态库；链接进可执行文件时无需再带 zlib DLL。
+  - id: ZLIB_BUILD_TESTING
+    type: bool
+    label: 编译测试
+    help: 打开会编单元测试，拉长构建时间；日常集成可关。
+cmakeOptions:
+  ZLIB_BUILD_SHARED: true
+  ZLIB_BUILD_STATIC: true
+  ZLIB_BUILD_TESTING: false

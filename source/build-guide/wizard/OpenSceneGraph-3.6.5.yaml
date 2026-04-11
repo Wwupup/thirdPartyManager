@@ -1,0 +1,62 @@
+schemaVersion: 2
+projName: OpenSceneGraph-3.6.5
+displayName: OpenSceneGraph 3.6.5
+docs:
+  buildGuideMd: source/build-guide/OpenSceneGraph-3.6.5-windows.md
+cmakeOptionDefs:
+  - id: DYNAMIC_OPENSCENEGRAPH
+    type: bool
+    label: 动态链接 OSG
+    help: ON 生成 osg*.dll；与静态库方案互斥（见编译说明双前缀策略）。
+  - id: DYNAMIC_OPENTHREADS
+    type: bool
+    label: 动态链接 OpenThreads
+    help: 通常与 OSG 一致保持 ON。
+  - id: BUILD_OSG_APPLICATIONS
+    type: bool
+    label: 构建应用程序
+    help: osgviewer 等可执行文件；需要命令行/桌面工具时开。
+  - id: BUILD_OSG_PLUGINS
+    type: bool
+    label: 构建插件
+    help: 读写 dae、png 等格式依赖插件；一般保持 ON。
+  - id: BUILD_OSG_PLUGINS_BY_DEFAULT
+    type: bool
+    label: 默认启用插件
+    help: 与插件自动加载行为相关；通常与 BUILD_OSG_PLUGINS 同步。
+  - id: BUILD_OSG_EXAMPLES
+    type: bool
+    label: 构建示例
+    help: 示例工程体量大；不需要示例时关。
+  - id: OPENGL_PROFILE
+    type: string
+    label: OpenGL 配置文件
+    help: 本仓库脚本使用 GL3（核心模式）；勿随意改除非你知道渲染管线影响。
+  - id: OSG_USE_UTF8_FILENAME
+    type: bool
+    label: UTF-8 文件名
+    help: ON 便于中文路径；与文件系统约定一致时建议开。
+  - id: OSG_MSVC_VERSIONED_DLL
+    type: bool
+    label: MSVC 版本化 DLL 名
+    help: 多版本 OSG 并存时减少 DLL 冲突；一般保持 ON。
+  - id: OSG_NOTIFY_DISABLED
+    type: bool
+    label: 禁用 Notify
+    help: 调试通知开销；一般 OFF。
+  - id: OSG_USE_DEPRECATED_API
+    type: bool
+    label: 允许弃用 API
+    help: 兼容老代码时常开；追求严格可关但可能编不过旧示例。
+cmakeOptions:
+  DYNAMIC_OPENSCENEGRAPH: true
+  DYNAMIC_OPENTHREADS: true
+  BUILD_OSG_APPLICATIONS: true
+  BUILD_OSG_PLUGINS: true
+  BUILD_OSG_PLUGINS_BY_DEFAULT: true
+  BUILD_OSG_EXAMPLES: false
+  OPENGL_PROFILE: GL3
+  OSG_USE_UTF8_FILENAME: true
+  OSG_MSVC_VERSIONED_DLL: true
+  OSG_NOTIFY_DISABLED: false
+  OSG_USE_DEPRECATED_API: true

@@ -1,0 +1,47 @@
+schemaVersion: 2
+projName: eclipse-paho_paho.mqtt.c-1.3.16
+displayName: Eclipse Paho MQTT C 1.3.16
+docs:
+  buildGuideMd: source/build-guide/eclipse-paho_paho.mqtt.c-1.3.16-windows.md
+cmakeOptionDefs:
+  - id: PAHO_BUILD_SHARED
+    type: bool
+    label: 动态库
+    help: 生成 MQTT C 客户端 DLL；与 PAHO_BUILD_STATIC 可同时为 ON。
+  - id: PAHO_BUILD_STATIC
+    type: bool
+    label: 静态库
+    help: 生成静态 .lib；仅静态链接工程时需要。
+  - id: PAHO_WITH_SSL
+    type: bool
+    label: 启用 SSL
+    help: 需要 OpenSSL（thirdparty-config.ps1 的 $ThirdParty_OpenSslRoot 或环境变量 OPENSSL_ROOT_DIR）。
+  - id: PAHO_HIGH_PERFORMANCE
+    type: bool
+    label: 高性能模式
+    help: 打开部分优化路径；若调试兼容性问题可先关对照。
+  - id: PAHO_ENABLE_TESTING
+    type: bool
+    label: 编译测试
+    help: 单元测试与示例构建，日常可关。
+  - id: PAHO_BUILD_DOCUMENTATION
+    type: bool
+    label: 生成文档
+    help: 一般关闭以加快配置与构建。
+  - id: PAHO_BUILD_SAMPLES
+    type: bool
+    label: 编译示例
+    help: 示例程序；不需要时可关。
+  - id: PAHO_ENABLE_CPACK
+    type: bool
+    label: CPack 打包
+    help: 本地集成库通常不需要安装包生成，可关。
+cmakeOptions:
+  PAHO_BUILD_SHARED: true
+  PAHO_BUILD_STATIC: true
+  PAHO_WITH_SSL: true
+  PAHO_HIGH_PERFORMANCE: true
+  PAHO_ENABLE_TESTING: false
+  PAHO_BUILD_DOCUMENTATION: false
+  PAHO_BUILD_SAMPLES: false
+  PAHO_ENABLE_CPACK: false

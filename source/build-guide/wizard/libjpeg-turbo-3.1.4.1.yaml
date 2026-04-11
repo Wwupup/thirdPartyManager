@@ -1,0 +1,17 @@
+schemaVersion: 2
+projName: libjpeg-turbo-3.1.4.1
+displayName: libjpeg-turbo 3.1.4.1
+docs:
+  buildGuideMd: source/build-guide/libjpeg-turbo-3.1.4.1-windows.md
+cmakeOptionDefs:
+  - id: ENABLE_SHARED
+    type: bool
+    label: 动态库
+    help: 生成 turbojpeg 等共享库（.dll）；与下游动态链接时使用。
+  - id: ENABLE_STATIC
+    type: bool
+    label: 静态库
+    help: 生成静态 .lib；可执行文件静态链接时使用。
+cmakeOptions:
+  ENABLE_SHARED: true
+  ENABLE_STATIC: true

@@ -1,0 +1,47 @@
+schemaVersion: 2
+projName: freetype
+displayName: FreeType 2.14.3
+docs:
+  buildGuideMd: source/build-guide/freetype-windows.md
+cmakeOptionDefs:
+  - id: FT_DISABLE_BZIP2
+    type: bool
+    label: 禁用 BZip2
+    help: ON 表示不链 bzip2；减少依赖时常开。
+  - id: FT_DISABLE_PNG
+    type: bool
+    label: 禁用 PNG
+    help: ON 表示不链 libpng；本仓库脚本为减少依赖默认开。
+  - id: FT_DISABLE_HARFBUZZ
+    type: bool
+    label: 禁用 HarfBuzz
+    help: 无复杂 shaping 需求时可关依赖。
+  - id: FT_DISABLE_BROTLI
+    type: bool
+    label: 禁用 Brotli
+    help: 不需要 WOFF2 等时可关。
+  - id: FT_DISABLE_HVF
+    type: bool
+    label: 禁用 HVF
+    help: 按上游说明关闭可变字体相关依赖。
+  - id: FT_DISABLE_ZLIB
+    type: bool
+    label: 禁用 zlib
+    help: 一般保持 OFF，以便支持压缩字体流等。
+  - id: FT_REQUIRE_ZLIB
+    type: bool
+    label: 强制要求 zlib
+    help: OFF 时若未找到 zlib 仍可能配置通过；需 zlib 时请按需打开并配好前缀。
+  - id: FT_ENABLE_ERROR_STRINGS
+    type: bool
+    label: 错误信息字符串
+    help: 打开后 FreeType 错误码更可读，体积略增。
+cmakeOptions:
+  FT_DISABLE_BZIP2: true
+  FT_DISABLE_PNG: true
+  FT_DISABLE_HARFBUZZ: true
+  FT_DISABLE_BROTLI: true
+  FT_DISABLE_HVF: true
+  FT_DISABLE_ZLIB: false
+  FT_REQUIRE_ZLIB: false
+  FT_ENABLE_ERROR_STRINGS: true

@@ -1,0 +1,22 @@
+schemaVersion: 2
+projName: libpng-1.6.56
+displayName: libpng 1.6.56
+docs:
+  buildGuideMd: source/build-guide/libpng-1.6.56-windows.md
+cmakeOptionDefs:
+  - id: PNG_SHARED
+    type: bool
+    label: 动态 libpng
+    help: 生成 libpng 动态库；需能找到已安装的 zlib（见编译说明里的 CMAKE_PREFIX_PATH）。
+  - id: PNG_STATIC
+    type: bool
+    label: 静态 libpng
+    help: 生成静态 .lib；与 zlib 静态/动态组合需与工程一致。
+  - id: PNG_TESTS
+    type: bool
+    label: 编译测试
+    help: 打开会构建 libpng 自带测试目标，一般可关以缩短时间。
+cmakeOptions:
+  PNG_SHARED: true
+  PNG_STATIC: true
+  PNG_TESTS: false
