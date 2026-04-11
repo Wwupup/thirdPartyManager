@@ -21,6 +21,7 @@ Optional: `THIRD_PARTY_REPO_ROOT` if the process cwd is not `tools/build-wizard`
 1. **Documentation** — Each package lists `docs.buildGuideMd` (usually `source/build-guide/<proj>-windows.md`) rendered as Markdown. Optional `docs.extraReadmes` can list more repo-relative paths.
 2. **CMake options** — `cmakeOptionDefs` + `cmakeOptions` in `source/build-guide/wizard/<projName>.yaml`: `bool` → checkbox (ON/OFF), `path` / `string` → text field. Each option may have **`help`** (short text, often Chinese) shown **directly above** the control. **Save** writes back to that path (resolved via repo root / `THIRD_PARTY_REPO_ROOT`).
 3. **`thirdparty-config.ps1`** — Page `/thirdparty-config`: load or create the machine-local file, edit in a textarea, **Save** writes `thirdParty/thirdparty-config.ps1`. If missing, the editor starts from `thirdparty-config.example.ps1`.
+4. **Copy PowerShell run** — On each package page: a **复制命令** button copies `Set-Location …\\source\\build-guide` + `.\<projName>-build.ps1` (paths from resolved repo root) for pasting into **Developer PowerShell for VS 2022**.
 
 ## Package registration
 

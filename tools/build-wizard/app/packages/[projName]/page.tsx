@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { loadPackageYamlByProjName } from '@/lib/loadPackageYaml';
+import { getPowerShellBuildSnippet } from '@/lib/powershellBuildSnippet';
 import { readRepoTextFileAsync } from '@/lib/readRepoMarkdown';
 import styles from '../../page.module.css';
 import { PackageWorkbench, type DocPanel } from './PackageWorkbench';
@@ -25,6 +26,7 @@ export default async function PackagePage({ params }: PageProps) {
     );
   }
   const pkg = loaded.data;
+  const psSnippet = getPowerShellBuildSnippet(pkg.projName);
 
   const extra = pkg.docs.extraReadmes ?? [];
   const docPaths = [pkg.docs.buildGuideMd, ...extra];
@@ -63,6 +65,9 @@ export default async function PackagePage({ params }: PageProps) {
         docs={docs}
         cmakeOptionDefs={pkg.cmakeOptionDefs}
         initialCmakeOptions={pkg.cmakeOptions}
+        psRunSnippet={psSnippet.snippet}
+        psBuildScriptExists={psSnippet.buildScriptExists}
+        psBuildScriptRelPath={psSnippet.buildScriptRelPath}
       />
     </main>
   );

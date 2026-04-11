@@ -20,6 +20,10 @@ export type PackageWorkbenchProps = {
   docs: DocPanel[];
   cmakeOptionDefs: CmakeOptionDef[];
   initialCmakeOptions: Record<string, boolean | string>;
+  /** One-shot PowerShell to `cd` build-guide and run `<projName>-build.ps1` */
+  psRunSnippet: string;
+  psBuildScriptExists: boolean;
+  psBuildScriptRelPath: string;
 };
 
 export function PackageWorkbench({
@@ -29,10 +33,14 @@ export function PackageWorkbench({
   docs,
   cmakeOptionDefs,
   initialCmakeOptions,
+  psRunSnippet,
+  psBuildScriptExists,
+  psBuildScriptRelPath,
 }: PackageWorkbenchProps) {
   const [opts, setOpts] = useState<Record<string, boolean | string>>(() => ({ ...initialCmakeOptions }));
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'ok' | 'err'>('idle');
   const [isPending, startTransition] = useTransition();
   const dirty = useMemo(() => JSON.stringify(opts) !== JSON.stringify(initialCmakeOptions), [opts, initialCmakeOptions]);
 
@@ -70,6 +78,17 @@ export function PackageWorkbench({
 
   const saving = busy || isPending;
 
+  async function copyRunCommand() {
+    try {
+      await navigator.clipboard.writeText(psRunSnippet);
+      setCopyStatus('ok');
+      window.setTimeout(() => setCopyStatus('idle'), 2000);
+    } catch {
+      setCopyStatus('err');
+      window.setTimeout(() => setCopyStatus('idle'), 3000);
+    }
+  }
+
   return (
     <div className={styles.workbench}>
       <header className={styles.workbenchHeader}>
@@ -82,6 +101,36 @@ export function PackageWorkbench({
           <code>source/build-guide/</code> when you change defaults for real builds.
         </p>
       </header>
+
+      <section className={styles.section}>
+        <h2>在 PowerShell 中运行构建脚本</h2>
+        <p className={styles.muted}>
+          复制下方命令，在「适用于 VS 2022 的开发者 PowerShell」（x64）新窗口中粘贴回车即可执行约定脚本{' '}
+          <code>{psBuildScriptRelPath}</code>。路径来自向导当前解析的仓库根；若与你本机不符，可设置环境变量{' '}
+          <code>THIRD_PARTY_REPO_ROOT</code> 后重启 <code>npm run dev</code>，或粘贴后手动修改第一行路径。
+        </p>
+        {!psBuildScriptExists ? (
+          <p className={styles.warn}>
+            当前仓库中未检测到该文件；若脚本名不同，请粘贴后自行改第二行脚本名。
+          </p>
+        ) : null}
+        <textarea
+          className={styles.snippetTextarea}
+          readOnly
+          spellCheck={false}
+          value={psRunSnippet}
+          aria-label="PowerShell run commands"
+          onFocus={(e) => e.currentTarget.select()}
+        />
+        <div className={styles.snippetActions}>
+          <button type="button" className={styles.primaryBtn} onClick={() => void copyRunCommand()}>
+            {copyStatus === 'ok' ? '已复制' : copyStatus === 'err' ? '复制失败（请手动全选复制）' : '复制命令'}
+          </button>
+          {copyStatus === 'err' ? (
+            <span className={styles.muted}>可在上方文本框内 Ctrl+A 全选后 Ctrl+C。</span>
+          ) : null}
+        </div>
+      </section>
 
       <section className={styles.section}>
         <h2>Documentation</h2>

@@ -221,6 +221,51 @@
   margin-top: 0;
 }
 
+.markdownBody table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  margin: 0.75em 0;
+}
+
+.markdownBody th,
+.markdownBody td {
+  border: 1px solid var(--bw-border);
+  padding: 0.45rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.markdownBody thead th {
+  background: var(--bw-surface);
+  font-weight: 600;
+}
+
+.markdownBody tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--bw-surface-2) 65%, var(--bw-surface));
+}
+
+.markdownBody pre,
+.markdownBody code {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.8125em;
+}
+
+.markdownBody pre {
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  background: var(--bw-surface);
+  border: 1px solid var(--bw-border);
+  overflow: auto;
+}
+
+.markdownBody :not(pre) > code {
+  padding: 0.12em 0.35em;
+  border-radius: 4px;
+  background: var(--bw-surface);
+  border: 1px solid var(--bw-border);
+}
+
 .optionGrid {
   display: flex;
   flex-direction: column;
@@ -433,4 +478,33 @@
 
 .section details > summary::-webkit-details-marker {
   display: none;
+}
+
+.snippetTextarea {
+  width: 100%;
+  min-height: 5.5rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem 0.85rem;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  border: 1px solid var(--bw-border-strong);
+  border-radius: var(--bw-radius-sm);
+  background: var(--bw-surface-2);
+  color: var(--bw-text);
+  resize: vertical;
+}
+
+.snippetTextarea:focus {
+  outline: none;
+  border-color: var(--bw-accent);
+  box-shadow: 0 0 0 3px var(--bw-accent-soft);
+}
+
+.snippetActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+  margin-top: 0.65rem;
 }
