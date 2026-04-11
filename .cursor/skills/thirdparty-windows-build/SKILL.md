@@ -3,10 +3,10 @@ name: thirdparty-windows-build
 description: >-
   Manages Windows x64 VS2022 third-party builds in the thirdParty repo: paths
   under source/build-guide, PowerShell build scripts, dual Release/Debug install
-  prefixes, optional static+shared outputs, and thirdParty-config.ps1 for
-  machine-local SDK paths. Use when adding or editing build guides, *-build.ps1,
-  CMake install layout, zlib/OpenSSL/NASM wiring, or when the user mentions
-  thirdParty, build-guide, vs2022-x64-release/debug, or AGENTS.md conventions.
+  prefixes, optional static+shared outputs, thirdParty-config.ps1, and the
+  tools/build-wizard Next app (markdown docs, YAML CMake intent flags, editing
+  thirdparty-config.ps1). Use when adding build guides, *-build.ps1, CMake layout,
+  build-wizard package YAML v2, or AGENTS.md conventions.
 ---
 
 # thirdParty 第三方库编译方法论（Windows / VS2022）
@@ -92,6 +92,40 @@ description: >-
 2. 从模板复制并重命名为 `<ProjName>-windows.md`、`<ProjName>-build.ps1`，改占位符与命令；需要新本机路径则改 **example** 并让用户填本机 `thirdparty-config.ps1`。
 3. 核对默认目标：Release+Debug、静+动（若支持）、双前缀 **install**。
 4. 不扩散无关文档；不擅自改 `source/`、`build/`、`lib/`、`thirdParty/` 约定结构。
+5. **（若仓库已启用 Node 构建向导）** 按 **`tools/build-wizard/schema/package.schema.json`** 在 **`source/build-guide/wizard/<ProjName>.yaml`** 新增包配置（**`schemaVersion: 2`**）：维护 **`docs.buildGuideMd`**、**`cmakeOptionDefs` + `cmakeOptions`**（关键 CMake 意向），**不在 Web 内实现「新建库向导」**；应用通过扫描 `source/` + 该目录下 yaml 注册包。制式 **`*-windows.md` / `*-build.ps1`** 仍在 `source/build-guide/` 根目录手工或单独流程维护。
+
+---
+
+## Node / Next 构建向导（`tools/build-wizard/`）
+
+目标：在网页上 **阅读** 编译说明（Markdown）、**勾选/填写** 与 CMake 相关的重点选项（写入 wizard YAML）、**编辑** `thirdParty/thirdparty-config.ps1`。**不**以生成 `*-build.ps1` 为主流程。
+
+### 扫描注册规则（无「在线创建新库」）
+
+1. 扫描 **`source/`** 下**一级子目录**，目录名即为 **`projName`**（排除 `build-guide` 等非包目录）。
+2. 当且仅当存在 **`source/build-guide/wizard/<projName>.yaml`**（文件名与 `projName` 一致）且 **`schemaVersion: 2`** 通过校验时，进入向导列表。
+3. 仅有源码、无 yaml：列表不展示该库（或显示缺少配置）；**不**在应用内自动生成 yaml。
+4. 新库：人或 Agent 手写 yaml；详见 **`tools/build-wizard/README.md`**。
+
+### 包配置字段（wizard `source/build-guide/wizard/<projName>.yaml`，`schemaVersion: 2`）
+
+| 字段 | 说明 |
+|------|------|
+| `projName` / `displayName` | 与 `source/<projName>` 一致；展示名 |
+| `docs.buildGuideMd` | 仓库相对路径，通常 `source/build-guide/<projName>-windows.md` |
+| `docs.extraReadmes` | 可选：更多 Markdown 相对路径 |
+| `cmakeOptionDefs` | 表单定义：`id`、`type`（`bool` \| `path` \| `string`）、可选 `label`；**`help`** 为紧邻开关/输入框展示的短说明（建议中文） |
+| `cmakeOptions` | 与 `cmakeOptionDefs` 的 `id` **一一对应**；`bool` 用 YAML 布尔，`path`/`string` 用字符串 |
+
+本机路径变量仍放在 **`thirdParty/thirdparty-config.ps1`**（向导单独页面编辑）；与 **`thirdparty-config.example.ps1`** 同步新增键的约定不变。
+
+### Agent 编写新库 wizard yaml 时的检查清单
+
+- [ ] `projName` 与 `source/` 下文件夹名一致  
+- [ ] `docs.buildGuideMd` 指向已存在的 **中文** `*-windows.md`（或与用户约定的主文档）  
+- [ ] `cmakeOptionDefs` / `cmakeOptions` 覆盖本库「最常改」的 `-D` 或路径类意向，且键集合完全一致  
+- [ ] 新增 **`$ThirdParty_*`** 时更新 **`thirdparty-config.example.ps1`** 与 **`*-windows.md`** 说明；本机值在向导里编辑 **`thirdparty-config.ps1`**  
+- [ ] 制式 **`*-build.ps1`** 仍遵守 AGENTS：`thirdparty-load-config`、`$Root`、`$LASTEXITCODE`、双前缀 install 等（向导不替代该文件）
 
 ## 已落地参考示例（对照完整度）
 
