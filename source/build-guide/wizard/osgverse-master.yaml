@@ -1,0 +1,39 @@
+schemaVersion: 2
+projName: osgverse-master
+displayName: osgVerse (osgverse-master)
+docs:
+  buildGuideMd: source/build-guide/osgverse-master-windows.md
+cmakeOptionDefs:
+  - id: VERSE_BUILD_3RDPARTIES
+    type: bool
+    label: 使用 osgVerse 自带 toolchain 编 zlib/png/jpeg 等
+    help: >-
+      OFF：使用本仓库已安装的 freetype/libpng/zlib/libjpeg-turbo 前缀（CMAKE_PREFIX_PATH，与 OpenSceneGraph 脚本一致）。
+      ON：在 helpers/toolchain_builder 内编第三方小库。本仓库默认 OFF。
+  - id: VERSE_BUILD_EXAMPLES
+    type: bool
+    label: 编译 tests 示例
+    help: 关闭可缩短构建时间；与上游 VERSE_BUILD_EXAMPLES 一致。
+  - id: VERSE_BUILD_WITH_QT
+    type: bool
+    label: 编译 Qt 相关示例
+    help: 无 Qt 环境时建议关闭。
+  - id: VERSE_BUILD_EXPORTERS
+    type: bool
+    label: 编译 3ds Max 等导出器
+    help: 一般关闭即可。
+  - id: VERSE_BUILD_WITH_CUDA
+    type: bool
+    label: 启用 CUDA 相关构建
+    help: 无完整 CUDA 工具链时保持关闭。
+  - id: VERSE_BUILD_WITH_MUSA
+    type: bool
+    label: 启用 MUSA 相关构建
+    help: 无 MUSA 环境时保持关闭。
+cmakeOptions:
+  VERSE_BUILD_3RDPARTIES: false
+  VERSE_BUILD_EXAMPLES: false
+  VERSE_BUILD_WITH_QT: false
+  VERSE_BUILD_EXPORTERS: false
+  VERSE_BUILD_WITH_CUDA: false
+  VERSE_BUILD_WITH_MUSA: false

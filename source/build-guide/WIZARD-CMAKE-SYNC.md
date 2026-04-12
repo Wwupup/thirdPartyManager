@@ -50,7 +50,7 @@
 
 ## 5. 与 Skill 的关系
 
-- 新增库：Agent 在编写 **`*-build.ps1`** 与 **`wizard/*.yaml`** 时同时遵守本文件；完成后在 Cursor Skill **`thirdparty-windows-build`**（`.cursor/skills/thirdparty-windows-build/SKILL.md`）的检查清单中自检。
+- 新增库：Agent 在编写 **`*-build.ps1`** 与 **`wizard/*.yaml`** 时同时遵守本文件；正式包须在 **同一任务** 内交付 **`*-windows.md` + `*-build.ps1` + `wizard/<ProjName>.yaml`**（见 Skill **§1.1**）。完成后在 Cursor Skill **`thirdparty-windows-build`**（`.cursor/skills/thirdparty-windows-build/SKILL.md`）的检查清单中自检。
 - **全文**路径、文档结构、脚本规范、Agent 流程等与向导并列的约定，以该 **Skill** 为准；仓库根 **`AGENTS.md`** 仅为指向 Skill 的索引。
 
 ---

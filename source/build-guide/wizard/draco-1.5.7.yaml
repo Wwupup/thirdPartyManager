@@ -1,0 +1,22 @@
+schemaVersion: 2
+projName: draco-1.5.7
+displayName: Draco 1.5.7
+docs:
+  buildGuideMd: source/build-guide/draco-1.5.7-windows.md
+cmakeOptionDefs:
+  - id: DRACO_TESTS
+    type: bool
+    label: 编译测试
+    help: 打开会构建 Draco 单元测试；脚本默认关。需在对应构建目录用 ctest 运行。
+  - id: DRACO_FAST
+    type: bool
+    label: 更快优化
+    help: Release 配置下尝试更激进优化（见上游 BUILDING.md）；默认关。
+  - id: DRACO_TRANSCODER_SUPPORTED
+    type: bool
+    label: 转码器
+    help: 需先在 source/draco-1.5.7 执行 git submodule update --init；否则配置/编译会失败。默认关。
+cmakeOptions:
+  DRACO_TESTS: false
+  DRACO_FAST: false
+  DRACO_TRANSCODER_SUPPORTED: false

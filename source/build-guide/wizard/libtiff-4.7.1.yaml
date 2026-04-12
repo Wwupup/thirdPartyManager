@@ -1,0 +1,37 @@
+schemaVersion: 2
+projName: libtiff-4.7.1
+displayName: libtiff 4.7.1
+docs:
+  buildGuideMd: source/build-guide/libtiff-4.7.1-windows.md
+cmakeOptionDefs:
+  - id: zlib
+    type: bool
+    label: Zlib（Deflate / PixarLog）
+    help: 打开后启用 zlib；需已安装本仓库 zlib 双前缀并通过 CMAKE_PREFIX_PATH 查找（脚本已设置）。
+  - id: jpeg
+    type: bool
+    label: libjpeg（JPEG 编解码）
+    help: 打开后链接 libjpeg-turbo；需先编译安装本仓库 libjpeg-turbo 双前缀。
+  - id: tiff-tools
+    type: bool
+    label: 命令行工具
+    help: 如 tiffcp、tiffinfo；不需要时可关以缩短编译。
+  - id: tiff-tests
+    type: bool
+    label: 编译测试
+    help: 打开会构建 libtiff 自带测试目标。
+  - id: tiff-contrib
+    type: bool
+    label: contrib 示例
+    help: 上游 contrib 目录中的附加程序。
+  - id: tiff-cxx
+    type: bool
+    label: C++ 库（tiffxx）
+    help: 启用 C++ 流 API（tiffxx）；Windows 上 tiffxx 目标常为静态并链接 libtiff。
+cmakeOptions:
+  zlib: true
+  jpeg: true
+  tiff-tools: true
+  tiff-tests: false
+  tiff-contrib: false
+  tiff-cxx: true

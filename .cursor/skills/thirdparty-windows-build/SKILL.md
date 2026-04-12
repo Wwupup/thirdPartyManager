@@ -2,9 +2,10 @@
 name: thirdparty-windows-build
 description: >-
   Canonical Windows x64 VS2022 third-party build spec for this repo: paths,
-  *-windows.md structure, *-build.ps1 rules, thirdParty-config, build-wizard YAML
-  v2, WIZARD-CMAKE-SYNC, and agent workflows. Use when adding or editing build
-  guides, scripts, or wizard config. (AGENTS.md is a stub index only.)
+  *-windows.md structure, *-build.ps1 rules, thirdParty-config, mandatory
+  build-wizard YAML v2 per formal package, WIZARD-CMAKE-SYNC, and agent workflows.
+  Use when adding or editing build guides, scripts, or wizard config. (AGENTS.md
+  is a stub index only.)
 ---
 
 # thirdParty 第三方库编译方法论（Windows / VS2022）
@@ -25,7 +26,7 @@ description: >-
 | 源码目录 | `source/<ProjName>/`（与上游解压目录名一致，常带版本号） |
 | 编译说明 | `source/build-guide/<ProjName>-windows.md`（**中文**） |
 | 构建脚本 | `source/build-guide/<ProjName>-build.ps1` |
-| 构建向导包配置（YAML，`schemaVersion: 2`） | `source/build-guide/wizard/<ProjName>.yaml`（与上列同属 `build-guide`） |
+| 构建向导包配置（YAML，`schemaVersion: 2`） | `source/build-guide/wizard/<ProjName>.yaml`（与上列同属 `build-guide`）；**正式落地为可构建包时强制提交**（见 **§1.1**） |
 | 构建产物（约定） | `{ROOT}/build/<ProjName>/` |
 | 安装产物（约定） | `{ROOT}/lib/<ProjName>/vs2022-x64-release` 与 `{ROOT}/lib/<ProjName>/vs2022-x64-debug` |
 | 仓库外依赖配置（示例，可提交） | `{ROOT}/thirdParty/thirdparty-config.example.ps1` |
@@ -34,7 +35,22 @@ description: >-
 
 - **`<ProjName>`** 在源码目录、`-windows.md`、`-build.ps1`、**`wizard/<ProjName>.yaml`** 四处**同名**，脚本内变量 `$ProjName` 与之对应。
 - 模版（仅作复制起点，勿当正式库成品提交）：`source/build-guide/_TEMPLATE-windows.md`、`_TEMPLATE-build.ps1`。
-- 若使用 **构建向导** 维护 CMake 意向：`wizard/<ProjName>.yaml` 与 `*-build.ps1` 中的 **`-D`** 须遵守 **`source/build-guide/WIZARD-CMAKE-SYNC.md`**，Save 才能可靠回写脚本。
+- **`wizard/<ProjName>.yaml` 与 `*-build.ps1` 中出现在 YAML 的 CMake 键**：须遵守 **`source/build-guide/WIZARD-CMAKE-SYNC.md`**（字面量 **`-D<Id>=ON|OFF`** 等），Save 才能可靠回写脚本。
+
+### 1.1 完整编译方案（单次任务强制交付）
+
+凡在本仓库 **新增或补全「可复现的正式第三方包」编译方案**（即：以 `source/<ProjName>/` 为源码、在 `build-guide` 中落地为可照做的一套），**同一任务 / 同一变更集** 内必须 **全部** 实现，**不得**拆成「先脚本后向导」或只交文档：
+
+1. **`source/build-guide/<ProjName>-windows.md`**（中文，含步骤与目录约定）  
+2. **`source/build-guide/<ProjName>-build.ps1`**（符合 **§4**）  
+3. **`source/build-guide/wizard/<ProjName>.yaml`**（**`schemaVersion: 2`**，满足 **`tools/build-wizard/schema/package.schema.json`**；至少包含与脚本中需被向导 Save 管理的 **`-D`** 对应的 **`cmakeOptionDefs` / `cmakeOptions`**）
+
+**说明**：上述第 3 项为 **强制**；否则构建向导无法注册该包（见 **§6** 扫描规则），也不满足本仓库「完整方案」定义。
+
+**窄豁免**（须在 PR/提交说明或用户消息中显式写出理由，且不得默认适用）：
+
+- 仅维护 **`_TEMPLATE-*`** 复制模版、**不**作为正式包名落地时，可无 `wizard/*.yaml`。  
+- **纯修订**已有包（例如只改文档错别字、只修脚本非 CMake 逻辑）且不改变 `cmakeOptionDefs` 契约时，可不新建 YAML；若变更了向导管理的 CMake 键，则须同步改 **YAML + 脚本 + `WIZARD-CMAKE-SYNC`**。
 
 ---
 
@@ -107,17 +123,16 @@ description: >-
 
 非 CMake 的库：仍放在 `build-guide` 下，脚本与文档结构类比，但配置/构建步骤改为上游要求（如 `meson`/`ninja`、`bootstrap.sh`）。须在文档中写清。
 
-**向导同步（摘要）**：凡将出现在 `wizard/*.yaml` 中的 CMake 键，在脚本中须为 **`WIZARD-CMAKE-SYNC.md`** 规定的字面量 **`-D<Id>=ON|OFF`**（或字面量 string/path，**`-D` 右侧无 `$`**）；详见 [`source/build-guide/WIZARD-CMAKE-SYNC.md`](../../../source/build-guide/WIZARD-CMAKE-SYNC.md)。
+**向导同步（摘要）**：凡将出现在 `wizard/*.yaml` 中的 CMake 键，在脚本中须为 **`WIZARD-CMAKE-SYNC.md`** 规定的字面量 **`-D<Id>=ON|OFF`**（或字面量 string/path，**`-D` 右侧无 `$`**）；详见 [`source/build-guide/WIZARD-CMAKE-SYNC.md`](../../../source/build-guide/WIZARD-CMAKE-SYNC.md)。正式包须具备 **§1.1** 所列 `wizard/<ProjName>.yaml`；不得依赖「以后再补向导」。
 
 ---
 
 ## 5. Agent 新增一库时的流程
 
 1. 读上游 `BUILDING.md` / `README` / `CMakeLists.txt`（或 `meson.build`）：依赖、选项、是否可同时静+动、测试命令。
-2. 从模板复制并重命名为 `<ProjName>-windows.md`、`<ProjName>-build.ps1`，改占位符与命令；**若计划启用向导**：`*-build.ps1` 中所有将出现在 `wizard/*.yaml` 里的 CMake 开关须按 **`WIZARD-CMAKE-SYNC.md`** 写为字面量 `-D`。需要新本机路径则改 **`thirdparty-config.example.ps1`** 并让用户填本机 **`thirdparty-config.ps1`**。
+2. 从模板复制并重命名为 `<ProjName>-windows.md`、`<ProjName>-build.ps1`，改占位符与命令。**同一任务** 内按 **§1.1** 编写 **`source/build-guide/wizard/<ProjName>.yaml`**（**`schemaVersion: 2`**，校验 **`tools/build-wizard/schema/package.schema.json`**）：维护 **`docs.buildGuideMd`**、**`cmakeOptionDefs` + `cmakeOptions`**（`id` 与脚本中字面量 **`-D`** 一致）。**不在 Web 内实现「新建库向导」**；应用通过扫描 `source/` + `wizard/*.yaml` 注册包；**Save** 按 **`WIZARD-CMAKE-SYNC.md`** 回写 `*-build.ps1`。`*-build.ps1` 中所有出现在该 YAML 的 CMake 开关须为字面量 **`-D<Id>=ON|OFF`**（或允许的字面量 string/path，**`-D` 右侧无 `$`**）；若同一脚本内多次调用 `cmake` 配置，**每一套**调用中须含相同的这些 `-D` 行。需要新本机路径则改 **`thirdparty-config.example.ps1`** 并在 **`*-windows.md`** 中说明，由用户填 **`thirdparty-config.ps1`**。
 3. 按 **§2** 默认目标检查：Release+Debug、静+动（若支持）、双前缀 **install**。
 4. 不扩散无关文档；不擅自改仓库结构约定（`source/`、`build/`、`lib/`、`thirdParty/thirdparty-config.example.ps1` 等）。
-5. **（若启用 Node 构建向导）** 按 **`tools/build-wizard/schema/package.schema.json`** 在 **`source/build-guide/wizard/<ProjName>.yaml`** 新增包配置（**`schemaVersion: 2`**）：维护 **`docs.buildGuideMd`**、**`cmakeOptionDefs` + `cmakeOptions`**（`id` 与脚本中 `-D` 一致），**不在 Web 内实现「新建库向导」**；应用通过扫描 `source/` + `wizard/*.yaml` 注册包；**Save** 按 **`WIZARD-CMAKE-SYNC.md`** 回写 `*-build.ps1`。
 
 ---
 
@@ -129,8 +144,8 @@ description: >-
 
 1. 扫描 **`source/`** 下**一级子目录**，目录名即为 **`projName`**（排除 `build-guide` 等非包目录）。
 2. 当且仅当存在 **`source/build-guide/wizard/<projName>.yaml`**（文件名与 `projName` 一致）且 **`schemaVersion: 2`** 通过校验时，进入向导列表。
-3. 仅有源码、无 yaml：列表不展示该库（或显示缺少配置）；**不**在应用内自动生成 yaml。
-4. 新库：人或 Agent 手写 yaml；详见 **`tools/build-wizard/README.md`**。
+3. 仅有源码、无 yaml：列表不展示该库（或显示缺少配置）；**不**在应用内自动生成 yaml。Agent **不得**将「无 yaml 的包」当作已完成的正式编译方案交付（见 **§1.1**）。
+4. 新库：人或 Agent **在落地正式包时与 md/ps1 同任务** 手写 yaml；详见 **`tools/build-wizard/README.md`**。
 
 ### 包配置字段（wizard `source/build-guide/wizard/<projName>.yaml`，`schemaVersion: 2`）
 
@@ -146,6 +161,7 @@ description: >-
 
 ### Agent 编写新库 wizard yaml 时的检查清单
 
+- [ ] **§1.1**：正式包与 **`*-windows.md`、`*-build.ps1`** 同任务交付 **`wizard/<ProjName>.yaml`**（非可选）  
 - [ ] `projName` 与 `source/` 下文件夹名一致  
 - [ ] `docs.buildGuideMd` 指向已存在的 **中文** `*-windows.md`（或与用户约定的主文档）  
 - [ ] `cmakeOptionDefs[].id` 与 **`source/build-guide/<ProjName>-build.ps1`** 中 CMake 变量名一致，且脚本中为 **`WIZARD-CMAKE-SYNC.md`** 允许的字面量 **`-D<Id>=ON|OFF`**（或字面量 string/path，**RHS 无 `$`**）；多阶段 `cmake` 时**每阶段**含相同 `-D` 行  
@@ -169,7 +185,7 @@ description: >-
 - `source/build-guide/opencv-4.5.1-windows.md` / `opencv-4.5.1-build.ps1`（`BUILD_SHARED_LIBS` 双配置、四前缀 install；向导与 `WIZARD-CMAKE-SYNC`）
 - `source/build-guide/freetype-*`、`OpenSceneGraph-*` 等见 `source/build-guide/` 目录
 
-新增库时除遵循 **§5** 流程外，应对照上表与 **§3** 的完整度（逐步执行、install、双前缀）。
+新增库时除遵循 **§5** 流程外，应对照上表与 **§3** 的完整度（逐步执行、install、双前缀），并确认 **§1.1** 三件套（含 **`wizard/<ProjName>.yaml`**）齐备。
 
 ---
 
