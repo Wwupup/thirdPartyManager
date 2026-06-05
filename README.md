@@ -40,7 +40,6 @@
 | Eclipse Paho MQTT C++ | `paho.mqtt.cpp-1.6.0` | MQTT C++ 客户端（依赖 Paho C） | [`source/build-guide/paho.mqtt.cpp-1.6.0-windows.md`](source/build-guide/paho.mqtt.cpp-1.6.0-windows.md) | [`source/build-guide/paho.mqtt.cpp-1.6.0-build.ps1`](source/build-guide/paho.mqtt.cpp-1.6.0-build.ps1) |
 | libtiff | `libtiff-4.7.1` | TIFF 图像库（推荐先编 zlib、libjpeg-turbo） | [`source/build-guide/libtiff-4.7.1-windows.md`](source/build-guide/libtiff-4.7.1-windows.md) | [`source/build-guide/libtiff-4.7.1-build.ps1`](source/build-guide/libtiff-4.7.1-build.ps1) |
 | Draco | `draco-1.5.7` | 3D 网格与点云压缩库 | [`source/build-guide/draco-1.5.7-windows.md`](source/build-guide/draco-1.5.7-windows.md) | [`source/build-guide/draco-1.5.7-build.ps1`](source/build-guide/draco-1.5.7-build.ps1) |
-| osgVerse | `osgverse-master` | OpenSceneGraph 扩展（glTF 等；依赖 OSG、Draco 与本仓库 zlib / libpng / libjpeg-turbo / freetype） | [`source/build-guide/osgverse-master-windows.md`](source/build-guide/osgverse-master-windows.md) | [`source/build-guide/osgverse-master-build.ps1`](source/build-guide/osgverse-master-build.ps1) |
 
 新增库时：复制 `source/build-guide/_TEMPLATE-windows.md` 与 `_TEMPLATE-build.ps1`，并按 Skill **`thirdparty-windows-build`**（[`.cursor/skills/thirdparty-windows-build/SKILL.md`](.cursor/skills/thirdparty-windows-build/SKILL.md)）落地；**完成后请在本表增加一行**，便于检索。
 
