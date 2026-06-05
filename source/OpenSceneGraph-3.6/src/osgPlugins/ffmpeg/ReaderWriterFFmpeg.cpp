@@ -110,6 +110,7 @@ public:
         supportsOption("context",            "AVIOContext* for custom IO");
         supportsOption("mad",            "Max analyze duration (seconds)");
         supportsOption("rtsp_transport", "RTSP transport (udp, tcp, udp_multicast or http)");
+        supportsOption("flip_vertical", "Flip decoded video frames vertically in ffmpeg plugin.");
 
         av_log_set_callback(log_to_osg);
 

@@ -67,6 +67,8 @@ FFmpegImageStream::~FFmpegImageStream()
 bool FFmpegImageStream::open(const std::string & filename, FFmpegParameters* parameters)
 {
     setFileName(filename);
+    const bool flip_vertical = parameters ? parameters->flipVertical() : false;
+    setOrigin(flip_vertical ? osg::Image::BOTTOM_LEFT : osg::Image::TOP_LEFT);
 
     if (! m_decoder->open(filename, parameters))
         return false;

@@ -1,4 +1,4 @@
-# Build and install OpenSceneGraph 3.6.5 for Windows x64 (VS2022).
+# Build and install OpenSceneGraph 3.6 branch for Windows x64 (VS2022).
 # Strategy: dynamic-only, GL3 profile, UTF-8 filenames, plugins/apps ON, examples OFF.
 # Run in "Developer PowerShell for VS 2022" (x64 host).
 
@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 # Repository root: parent of source/ (this script lives in source/build-guide)
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 . (Join-Path $Root 'thirdParty\thirdparty-load-config.ps1')
-$ProjName = 'OpenSceneGraph-3.6.5'
+$ProjName = 'OpenSceneGraph-3.6'
 
 $Src = Join-Path $Root "source\$ProjName"
 $Out = Join-Path $Root "build\$ProjName"

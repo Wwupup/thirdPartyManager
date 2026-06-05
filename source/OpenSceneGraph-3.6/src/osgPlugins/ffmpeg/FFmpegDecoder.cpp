@@ -163,7 +163,7 @@ bool FFmpegDecoder::open(const std::string & filename, FFmpegParameters* paramet
             m_audio_index = std::numeric_limits<unsigned int>::max();
         }
 
-        m_video_decoder.open(m_video_stream);
+        m_video_decoder.open(m_video_stream, parameters ? parameters->flipVertical() : false);
 
         try
         {

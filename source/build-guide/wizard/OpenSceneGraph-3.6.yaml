@@ -1,8 +1,8 @@
 schemaVersion: 2
-projName: OpenSceneGraph-3.6.5
-displayName: OpenSceneGraph 3.6.5
+projName: OpenSceneGraph-3.6
+displayName: OpenSceneGraph 3.6
 docs:
-  buildGuideMd: source/build-guide/OpenSceneGraph-3.6.5-windows.md
+  buildGuideMd: source/build-guide/OpenSceneGraph-3.6-windows.md
 cmakeOptionDefs:
   - id: DYNAMIC_OPENSCENEGRAPH
     type: bool

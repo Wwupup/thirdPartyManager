@@ -4,6 +4,8 @@
 #include <string>
 #include <iostream>
 #include <sstream>
+#include <algorithm>
+#include <cctype>
 
 #if LIBAVCODEC_VERSION_MAJOR >= 53
 extern "C"
@@ -29,7 +31,8 @@ namespace osgFFmpeg {
 FFmpegParameters::FFmpegParameters() :
     m_format(0),
     m_context(0),
-    m_options(0)
+    m_options(0),
+    m_flip_vertical(false)
 {
     // Initialize the dictionary
     av_dict_set(&m_options, "foo", "bar", 0);
@@ -58,6 +61,14 @@ void FFmpegParameters::parse(const std::string& name, const std::string& value)
     }
     else if (name == "frame_rate")
         av_dict_set(&m_options, "framerate", value.c_str(), 0);
+    else if (name == "flip_vertical")
+    {
+        std::string lowered = value;
+        std::transform(lowered.begin(), lowered.end(), lowered.begin(),
+            static_cast<int(*)(int)>(std::tolower));
+        m_flip_vertical = (lowered == "1" || lowered == "true" ||
+            lowered == "yes" || lowered == "on");
+    }
     else
         av_dict_set(&m_options, name.c_str(), value.c_str(), 0);
 }

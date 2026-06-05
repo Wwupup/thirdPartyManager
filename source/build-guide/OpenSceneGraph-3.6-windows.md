@@ -1,6 +1,8 @@
-# OpenSceneGraph 3.6.5 — Windows x64 编译说明
+# OpenSceneGraph 3.6 — Windows x64 编译说明
 
-本文档针对仓库内源码路径：`source/OpenSceneGraph-3.6.5`。
+本文档针对仓库内源码路径：`source/OpenSceneGraph-3.6`。
+
+源码基线为上游 **OpenSceneGraph 3.6 维护分支**（CMake 版本号仍为 3.6.5），并包含本仓库相对该分支的少量定制（默认 GL3/4.5、FFmpeg 插件增强等）。
 
 OpenSceneGraph（OSG）构建选项较多，且插件体系依赖广泛。本文档与本仓库脚本保持一致，默认采用：
 
@@ -9,6 +11,7 @@ OpenSceneGraph（OSG）构建选项较多，且插件体系依赖广泛。本文
 - `BUILD_OSG_PLUGINS=ON`
 - `BUILD_OSG_EXAMPLES=OFF`
 - `OPENGL_PROFILE=GL3`
+- `OSG_GL_CONTEXT_VERSION=4.5`
 - `OSG_USE_UTF8_FILENAME=ON`
 
 并且按本仓库约定，**强制使用已准备依赖**，缺失则直接报错停止。
@@ -35,14 +38,14 @@ OpenSceneGraph（OSG）构建选项较多，且插件体系依赖广泛。本文
 
 | 用途 | 路径 |
 |------|------|
-| 源码 | `{ROOT}\source\OpenSceneGraph-3.6.5` |
-| 构建 | `{ROOT}\build\OpenSceneGraph-3.6.5` |
-| 安装 Release | `{ROOT}\lib\OpenSceneGraph-3.6.5\vs2022-x64-release` |
-| 安装 Debug | `{ROOT}\lib\OpenSceneGraph-3.6.5\vs2022-x64-debug` |
+| 源码 | `{ROOT}\source\OpenSceneGraph-3.6` |
+| 构建 | `{ROOT}\build\OpenSceneGraph-3.6` |
+| 安装 Release | `{ROOT}\lib\OpenSceneGraph-3.6\vs2022-x64-release` |
+| 安装 Debug | `{ROOT}\lib\OpenSceneGraph-3.6\vs2022-x64-debug` |
 
 ### 2.1 推荐：PowerShell 脚本
 
-仓库内脚本：`source/build-guide/OpenSceneGraph-3.6.5-build.ps1`
+仓库内脚本：`source/build-guide/OpenSceneGraph-3.6-build.ps1`
 
 1. 在 `thirdParty/thirdparty-config.ps1` 中确认：
    - `ThirdParty_FFmpegRoot`
@@ -56,8 +59,8 @@ OpenSceneGraph（OSG）构建选项较多，且插件体系依赖广泛。本文
 3. 执行脚本：
 
 ```powershell
-Set-Location E:\projects\thirdParty\source\build-guide
-.\OpenSceneGraph-3.6.5-build.ps1
+Set-Location E:\projects\thirdPartyManager\source\build-guide
+.\OpenSceneGraph-3.6-build.ps1
 ```
 
 若遇执行策略限制：`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
@@ -72,6 +75,7 @@ Set-Location E:\projects\thirdParty\source\build-guide
   '-DBUILD_OSG_PLUGINS=ON' `
   '-DBUILD_OSG_EXAMPLES=OFF' `
   '-DOPENGL_PROFILE=GL3' `
+  '-DOSG_GL_CONTEXT_VERSION=4.5' `
   '-DOSG_USE_UTF8_FILENAME=ON' `
   "-DCMAKE_PREFIX_PATH=<repo-prepared-prefixes>" `
   "-DCMAKE_INSTALL_PREFIX=<release-prefix>" `
@@ -91,6 +95,7 @@ Set-Location E:\projects\thirdParty\source\build-guide
 | `BUILD_OSG_PLUGINS_BY_DEFAULT` | `ON` | 默认启用可构建插件 |
 | `BUILD_OSG_EXAMPLES` | `OFF` | 不构建示例，减少构建体量 |
 | `OPENGL_PROFILE` | `GL3` | 使用 GL3 特性路径 |
+| `OSG_GL_CONTEXT_VERSION` | `4.5` | 默认 OpenGL 上下文版本 |
 | `OSG_USE_UTF8_FILENAME` | `ON` | Windows UTF-8 文件名支持 |
 
 ---
@@ -126,7 +131,7 @@ Set-Location E:\projects\thirdParty\source\build-guide
 
 - `bin/`：OSG 动态库与可执行程序
 - `lib/`：导入库与插件库
-- `lib/osgPlugins-3.6.5/`：插件目录
+- `lib/osgPlugins-3.6.5/`：插件目录（上游 CMake 版本号仍为 3.6.5）
 - `include/`：头文件
 
 插件数量取决于依赖探测结果及平台能力。
@@ -136,15 +141,15 @@ Set-Location E:\projects\thirdParty\source\build-guide
 ## 6. 验证构建
 
 ```powershell
-Test-Path E:\projects\thirdParty\lib\OpenSceneGraph-3.6.5\vs2022-x64-release\include\osg\Version
-Test-Path E:\projects\thirdParty\lib\OpenSceneGraph-3.6.5\vs2022-x64-release\bin
-Test-Path E:\projects\thirdParty\lib\OpenSceneGraph-3.6.5\vs2022-x64-release\lib\osgPlugins-3.6.5
+Test-Path E:\projects\thirdPartyManager\lib\OpenSceneGraph-3.6\vs2022-x64-release\include\osg\Version
+Test-Path E:\projects\thirdPartyManager\lib\OpenSceneGraph-3.6\vs2022-x64-release\bin
+Test-Path E:\projects\thirdPartyManager\lib\OpenSceneGraph-3.6\vs2022-x64-release\lib\osgPlugins-3.6.5
 ```
 
 ---
 
 ## 7. 参考
 
-- 上游：`source/OpenSceneGraph-3.6.5/CMakeLists.txt`
-- 上游说明：`source/OpenSceneGraph-3.6.5/README.md`
-- 本仓库脚本：`source/build-guide/OpenSceneGraph-3.6.5-build.ps1`
+- 上游：`source/OpenSceneGraph-3.6/CMakeLists.txt`
+- 上游说明：`source/OpenSceneGraph-3.6/README.md`
+- 本仓库脚本：`source/build-guide/OpenSceneGraph-3.6-build.ps1`

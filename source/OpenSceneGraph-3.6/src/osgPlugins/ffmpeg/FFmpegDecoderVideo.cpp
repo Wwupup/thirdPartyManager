@@ -24,6 +24,7 @@ FFmpegDecoderVideo::FFmpegDecoderVideo(PacketQueue & packets, FFmpegClocks & clo
     m_writeBuffer(0),
     m_user_data(0),
     m_publish_func(0),
+    m_flip_vertical(false),
     m_paused(true),
     m_exit(false)
 #ifdef USE_SWSCALE
@@ -59,10 +60,11 @@ FFmpegDecoderVideo::~FFmpegDecoderVideo()
 
 
 
-void FFmpegDecoderVideo::open(AVStream * const stream)
+void FFmpegDecoderVideo::open(AVStream * const stream, bool flip_vertical)
 {
     m_stream = stream;
     m_context = stream->codec;
+    m_flip_vertical = flip_vertical;
 
     // Trust the video size given at this point
     // (avcodec_open seems to sometimes return a 0x0 size)
@@ -347,6 +349,11 @@ void FFmpegDecoderVideo::publishFrame(const double delay, bool audio_disabled)
     else
         convert(dst, AV_PIX_FMT_RGB24, src, m_context->pix_fmt, width(), height());
 
+    if (m_flip_vertical)
+    {
+        flipBufferVerticalRgb24(&(m_buffer_rgba[m_writeBuffer])[0], width(), height());
+    }
+
     // Wait 'delay' seconds before publishing the picture.
     int i_delay = static_cast<int>(delay * 1000000 + 0.5);
 
@@ -387,6 +394,23 @@ void FFmpegDecoderVideo::yuva420pToRgba(AVPicture * const dst, AVPicture * const
             a_dst += bpp;
             a_src += 1;
         }
+    }
+}
+
+void FFmpegDecoderVideo::flipBufferVerticalRgb24(uint8_t* buffer, int width, int height)
+{
+    if (!buffer || width <= 0 || height <= 1) return;
+
+    const int row_bytes = width * 3;
+    std::vector<uint8_t> temp(row_bytes);
+
+    for (int y = 0; y < height / 2; ++y)
+    {
+        uint8_t* top = buffer + y * row_bytes;
+        uint8_t* bottom = buffer + (height - 1 - y) * row_bytes;
+        memcpy(&temp[0], top, row_bytes);
+        memcpy(top, bottom, row_bytes);
+        memcpy(bottom, &temp[0], row_bytes);
     }
 }
 

@@ -64,7 +64,7 @@ public:
     FFmpegDecoderVideo(PacketQueue & packets, FFmpegClocks & clocks);
     ~FFmpegDecoderVideo();
 
-    void open(AVStream * stream);
+    void open(AVStream * stream, bool flip_vertical);
     void pause(bool pause);
     void close(bool waitForThreadToExit);
 
@@ -89,6 +89,7 @@ private:
     void publishFrame(double delay, bool audio_disabled);
     double synchronizeVideo(double pts);
     void yuva420pToRgba(AVPicture *dst, AVPicture *src, int width, int height);
+    void flipBufferVerticalRgb24(uint8_t* buffer, int width, int height);
 
     int convert(AVPicture *dst, int dst_pix_fmt, AVPicture *src,
                 int src_pix_fmt, int src_width, int src_height);
@@ -120,6 +121,7 @@ private:
     int                     m_height;
     size_t                  m_next_frame_index;
     bool                    m_alpha_channel;
+    bool                    m_flip_vertical;
 
     bool                    m_paused;
     volatile bool           m_exit;
