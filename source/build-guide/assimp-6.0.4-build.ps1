@@ -29,7 +29,8 @@ function Invoke-AssimpBuild {
         [Parameter(Mandatory)]
         [string] $InstallPrefixRelease,
         [Parameter(Mandatory)]
-        [string] $InstallPrefixDebug
+        [string] $InstallPrefixDebug,
+        [string] $MsvcRuntimeLibrary = ''
     )
 
     $out = Join-Path $Root "build\$ProjName\$SubDir"
@@ -47,6 +48,10 @@ function Invoke-AssimpBuild {
         "-DCMAKE_INSTALL_PREFIX=$InstallPrefixRelease",
         $Src
     )
+    if ($MsvcRuntimeLibrary -ne '') {
+        $configureArgs += '-DCMAKE_POLICY_DEFAULT_CMP0091=NEW'
+        $configureArgs += "-DCMAKE_MSVC_RUNTIME_LIBRARY=$MsvcRuntimeLibrary"
+    }
 
     & cmake @configureArgs
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -66,7 +71,8 @@ Invoke-AssimpBuild -SubDir 'shared' -BuildSharedLibs 'ON' `
     -InstallPrefixRelease $Prefix -InstallPrefixDebug $PrefixDebug
 
 Invoke-AssimpBuild -SubDir 'static' -BuildSharedLibs 'OFF' `
-    -InstallPrefixRelease $PrefixStatic -InstallPrefixDebug $PrefixDebugStatic
+    -InstallPrefixRelease $PrefixStatic -InstallPrefixDebug $PrefixDebugStatic `
+    -MsvcRuntimeLibrary 'MultiThreaded$<$<CONFIG:Debug>:Debug>'
 
 Write-Host "Done."
 Write-Host "Build (shared):  $(Join-Path $Root "build\$ProjName\shared")"
