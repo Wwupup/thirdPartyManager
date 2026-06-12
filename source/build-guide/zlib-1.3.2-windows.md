@@ -29,12 +29,19 @@ zlib 1.3.x 在源码根目录提供 **CMake**（`CMakeLists.txt`，要求 **CMak
 | 构建 | `{ROOT}\build\zlib-1.3.2` |
 | 安装 Release / Debug | `{ROOT}\lib\zlib-1.3.2\vs2022-x64-release`、`...\vs2022-x64-debug` |
 
-### 2.1 推荐：PowerShell 脚本
+### 2.1 推荐：Python 脚本（跨平台统一）
 
-仓库内脚本：`source/build-guide/zlib-1.3.2-build.ps1`
+仓库内脚本：`source/build-guide/zlib-1.3.2-build.py`
 
-1. 在仓库根目录的 **`thirdParty`** 文件夹内准备好 **`thirdparty-config.ps1`**（从 **`thirdparty-config.example.ps1`** 复制，见根目录 [`README.md`](../../README.md) 与 Cursor Skill **`thirdparty-windows-build`**）；脚本会自动加载，一般无需改 `$Root`。
-2. 在 **Developer PowerShell for VS 2022** 中执行：
+```powershell
+python source/build-guide/zlib-1.3.2-build.py
+```
+
+### 2.2 备选：PowerShell 脚本
+
+仓库内另有 PowerShell 版本：`source/build-guide/zlib-1.3.2-build.ps1`
+
+1. 在 **Developer PowerShell for VS 2022** 中执行：
 
 ```powershell
 Set-Location E:\projects\thirdParty\source\build-guide
@@ -43,7 +50,7 @@ Set-Location E:\projects\thirdParty\source\build-guide
 
 若遇执行策略限制：`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
 
-### 2.2 等价：单段 PowerShell（可复制粘贴）
+### 2.3 等价：单段 PowerShell（可复制粘贴）
 
 ```powershell
 $ErrorActionPreference = 'Stop'
@@ -121,4 +128,5 @@ ctest -C Release
 ## 7. 参考
 
 - 上游：`source/zlib-1.3.2/README`
-- 本仓库脚本：`source/build-guide/zlib-1.3.2-build.ps1`
+- 本仓库脚本：`source/build-guide/zlib-1.3.2-build.py`（跨平台）、`source/build-guide/zlib-1.3.2-build.ps1`（仅 Windows）
+- macOS 编译说明：`source/build-guide/zlib-1.3.2-macos.md`

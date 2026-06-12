@@ -32,11 +32,28 @@ Assimp 使用 **CMake**（要求 **3.22+**），官方说明见源码根目录 `
 | 安装（动态 Release / Debug） | `{ROOT}\lib\assimp-6.0.4\vs2022-x64-release`、`...\vs2022-x64-debug` |
 | 安装（静态 Release / Debug） | `{ROOT}\lib\assimp-6.0.4\vs2022-x64-release-static`、`...\vs2022-x64-debug-static` |
 
-### 2.1 推荐：PowerShell 脚本
+### 2.1 推荐：Python 脚本（跨平台统一）
 
-仓库内脚本：`source/build-guide/assimp-6.0.4-build.ps1`
+仓库内脚本：`source/build-guide/assimp-6.0.4-build.py`
 
-1. 在仓库根目录的 **`thirdParty`** 文件夹内准备好 **`thirdparty-config.ps1`**（从 **`thirdparty-config.example.ps1`** 复制）；脚本会自动加载，一般无需改 `$Root`。
+Windows 与 macOS 共用同一脚本，自动检测平台并使用对应生成器与路径。在 **Developer PowerShell for VS 2022**（或普通 PowerShell / 命令提示符，需确保 `cmake` 在 PATH 中）执行：
+
+```powershell
+python source/build-guide/assimp-6.0.4-build.py
+```
+
+或进入脚本所在目录：
+
+```powershell
+Set-Location E:\projects\thirdParty\source\build-guide
+python assimp-6.0.4-build.py
+```
+
+### 2.2 备选：PowerShell 脚本
+
+仓库内另有 PowerShell 版本：`source/build-guide/assimp-6.0.4-build.ps1`
+
+1. 在仓库根目录的 **`thirdParty`** 文件夹内准备好 **`thirdparty-config.ps1`**（从 **`thirdparty-config.example.ps1`** 复制）。
 2. 在 **Developer PowerShell for VS 2022** 中执行：
 
 ```powershell
@@ -46,7 +63,7 @@ Set-Location E:\projects\thirdParty\source\build-guide
 
 若遇执行策略限制：`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
 
-### 2.2 等价要点（自行执行时）
+### 2.3 等价要点（自行执行时）
 
 对每个构建子目录依次：`cmake` 配置 → `cmake --build`（Release 与 Debug）→ `cmake --install`（Release 到 `CMAKE_INSTALL_PREFIX`，Debug 到 `--prefix` 的 Debug 前缀）。
 
@@ -102,4 +119,5 @@ ctest -C Release
 ## 6. 参考
 
 - 上游：`source/assimp-6.0.4/Build.md`
-- 本仓库脚本：`source/build-guide/assimp-6.0.4-build.ps1`
+- 本仓库脚本：`source/build-guide/assimp-6.0.4-build.py`（跨平台）、`source/build-guide/assimp-6.0.4-build.ps1`（仅 Windows）
+- macOS 编译说明：`source/build-guide/assimp-6.0.4-macos.md`
