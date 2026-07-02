@@ -5,7 +5,7 @@ export type ThirdPartyConfigPayload = {
   exists: boolean;
   content: string;
   exampleContent: string;
-  pathPs1: string;
+  pathPy: string;
   pathExample: string;
   repoRoot: string;
 };
@@ -20,21 +20,21 @@ async function pathExists(filePath: string): Promise<boolean> {
 }
 
 /**
- * Loads thirdparty-config.ps1 + example in parallel for SSR / API routes.
+ * Loads thirdparty-config.py + example in parallel for SSR / API routes.
  */
 export async function loadThirdPartyConfigPayload(): Promise<
   { ok: true; data: ThirdPartyConfigPayload } | { ok: false; error: string }
 > {
   try {
-    const pathPs1 = getThirdPartyConfigPath();
+    const pathPy = getThirdPartyConfigPath();
     const pathExample = getThirdPartyConfigExamplePath();
     const repoRoot = getRepoRoot();
     const [existsPs1, existsExample] = await Promise.all([
-      pathExists(pathPs1),
+      pathExists(pathPy),
       pathExists(pathExample),
     ]);
     const [content, exampleContent] = await Promise.all([
-      existsPs1 ? fs.readFile(pathPs1, 'utf8') : Promise.resolve(''),
+      existsPs1 ? fs.readFile(pathPy, 'utf8') : Promise.resolve(''),
       existsExample ? fs.readFile(pathExample, 'utf8') : Promise.resolve(''),
     ]);
     return {
@@ -43,7 +43,7 @@ export async function loadThirdPartyConfigPayload(): Promise<
         exists: existsPs1,
         content,
         exampleContent,
-        pathPs1,
+        pathPy,
         pathExample,
         repoRoot,
       },

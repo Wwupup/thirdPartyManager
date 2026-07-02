@@ -20,10 +20,10 @@ export type PackageWorkbenchProps = {
   docs: DocPanel[];
   cmakeOptionDefs: CmakeOptionDef[];
   initialCmakeOptions: Record<string, boolean | string>;
-  /** One-shot PowerShell to `cd` build-guide and run `<projName>-build.ps1` */
-  psRunSnippet: string;
-  psBuildScriptExists: boolean;
-  psBuildScriptRelPath: string;
+  /** One-shot command to run `<projName>-build.py` */
+  buildRunSnippet: string;
+  buildScriptExists: boolean;
+  buildScriptRelPath: string;
 };
 
 export function PackageWorkbench({
@@ -33,9 +33,9 @@ export function PackageWorkbench({
   docs,
   cmakeOptionDefs,
   initialCmakeOptions,
-  psRunSnippet,
-  psBuildScriptExists,
-  psBuildScriptRelPath,
+  buildRunSnippet,
+  buildScriptExists,
+  buildScriptRelPath,
 }: PackageWorkbenchProps) {
   const [opts, setOpts] = useState<Record<string, boolean | string>>(() => ({ ...initialCmakeOptions }));
   const [busy, setBusy] = useState(false);
@@ -104,7 +104,7 @@ export function PackageWorkbench({
 
   async function copyRunCommand() {
     try {
-      await navigator.clipboard.writeText(psRunSnippet);
+      await navigator.clipboard.writeText(buildRunSnippet);
       setCopyStatus('ok');
       window.setTimeout(() => setCopyStatus('idle'), 2000);
     } catch {
@@ -122,20 +122,20 @@ export function PackageWorkbench({
         </p>
         <p className={styles.muted}>
           <strong>Save</strong> writes wizard YAML and syncs the same CMake switches into{' '}
-          <code>{'source/build-guide/<projName>-build.ps1'}</code> using literal <code>-DVAR=ON|OFF</code> (and
+          <code>{'scripts/<projName>-build.py'}</code> using literal <code>-DVAR=ON|OFF</code> (and
           string/path literals without <code>$</code> on the RHS), per{' '}
-          <code>source/build-guide/WIZARD-CMAKE-SYNC.md</code>. Unmatched ids are listed in the save message.
+          <code>docs/WIZARD-CMAKE-SYNC.md</code>. Unmatched ids are listed in the save message.
         </p>
       </header>
 
       <section className={styles.section}>
-        <h2>在 PowerShell 中运行构建脚本</h2>
+        <h2>运行构建脚本</h2>
         <p className={styles.muted}>
           复制下方命令，在「适用于 VS 2022 的开发者 PowerShell」（x64）新窗口中粘贴回车即可执行约定脚本{' '}
-          <code>{psBuildScriptRelPath}</code>。路径来自向导当前解析的仓库根；若与你本机不符，可设置环境变量{' '}
+          <code>{buildScriptRelPath}</code>。路径来自向导当前解析的仓库根；若与你本机不符，可设置环境变量{' '}
           <code>THIRD_PARTY_REPO_ROOT</code> 后重启 <code>npm run dev</code>，或粘贴后手动修改第一行路径。
         </p>
-        {!psBuildScriptExists ? (
+        {!buildScriptExists ? (
           <p className={styles.warn}>
             当前仓库中未检测到该文件；若脚本名不同，请粘贴后自行改第二行脚本名。
           </p>
@@ -144,7 +144,7 @@ export function PackageWorkbench({
           className={styles.snippetTextarea}
           readOnly
           spellCheck={false}
-          value={psRunSnippet}
+          value={buildRunSnippet}
           aria-label="PowerShell run commands"
           onFocus={(e) => e.currentTarget.select()}
         />

@@ -11,7 +11,7 @@ type ThirdpartyConfigEditorProps = {
 export function ThirdpartyConfigEditor({ initial }: ThirdpartyConfigEditorProps) {
   const [text, setText] = useState(() => (initial.exists ? initial.content : initial.exampleContent));
   const [example] = useState(initial.exampleContent);
-  const [paths] = useState({ ps1: initial.pathPs1, example: initial.pathExample });
+  const [paths] = useState({ cfg: initial.pathPy, example: initial.pathExample });
   const [exists, setExists] = useState(initial.exists);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -31,7 +31,7 @@ export function ThirdpartyConfigEditor({ initial }: ThirdpartyConfigEditorProps)
         return;
       }
       setExists(true);
-      setMsg('Saved thirdparty-config.ps1');
+      setMsg('Saved thirdparty-config.py');
     } catch (e) {
       setMsg(e instanceof Error ? e.message : String(e));
     } finally {
@@ -42,24 +42,24 @@ export function ThirdpartyConfigEditor({ initial }: ThirdpartyConfigEditorProps)
   return (
     <div className={styles.workbench}>
       <header className={styles.workbenchHeader}>
-        <h1>thirdparty-config.ps1</h1>
+        <h1>thirdparty-config.py</h1>
         <p className={styles.muted}>
-          Machine-local PowerShell variables (<code>$ThirdParty_*</code>). File is usually gitignored; create by copying
+          Machine-local Python variables (<code>THIRD_PARTY_*</code>). File is usually gitignored; create by copying
           from the example if missing.
         </p>
         <p className={styles.muted}>
-          Target: <code>{paths.ps1}</code>
+          Target: <code>{paths.cfg}</code>
           <br />
           Example: <code>{paths.example}</code>
         </p>
         {!exists ? (
           <p className={styles.warn}>
-            Local file not found — editor pre-filled from <code>thirdparty-config.example.ps1</code>. Save to create your
+            Local file not found — editor pre-filled from <code>thirdparty-config.example.py</code>. Save to create your
             machine config.
           </p>
         ) : null}
         <p className={styles.muted}>
-          Tip: add a new line like <code>$ThirdParty_MyToolRoot = &apos;D:/tools/my-tool&apos;</code> and keep comments in
+          Tip: add a new line like <code>THIRD_PARTY_MY_TOOL_ROOT = 'D:/tools/my-tool'</code> and keep comments in
           English per repo convention.
         </p>
       </header>

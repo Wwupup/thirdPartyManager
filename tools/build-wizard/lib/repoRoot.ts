@@ -13,14 +13,18 @@ export function getRepoRoot(): string {
 }
 
 /**
- * Wizard package YAML (`<projName>.yaml`, schema v2) — co-located under build-guide with `*-windows.md` / `*-build.ps1`.
+ * Wizard package YAML (`<projName>.yaml`, schema v2) — under scripts/wizard/.
  */
 export function getConfigDir(): string {
-  return path.join(getRepoRoot(), 'source', 'build-guide', 'wizard');
+  return path.join(getRepoRoot(), 'scripts', 'wizard');
 }
 
-export function getBuildGuideDir(): string {
-  return path.join(getRepoRoot(), 'source', 'build-guide');
+export function getScriptsDir(): string {
+  return path.join(getRepoRoot(), 'scripts');
+}
+
+export function getDocsDir(): string {
+  return path.join(getRepoRoot(), 'docs');
 }
 
 export function getSourceDir(): string {
@@ -28,9 +32,9 @@ export function getSourceDir(): string {
 }
 
 export function getThirdPartyConfigPath(): string {
-  return path.join(getRepoRoot(), 'thirdParty', 'thirdparty-config.ps1');
+  return path.join(getRepoRoot(), 'thirdParty', 'thirdparty-config.py');
 }
 
 export function getThirdPartyConfigExamplePath(): string {
-  return path.join(getRepoRoot(), 'thirdParty', 'thirdparty-config.example.ps1');
+  return path.join(getRepoRoot(), 'thirdParty', 'thirdparty-config.example.py');
 }

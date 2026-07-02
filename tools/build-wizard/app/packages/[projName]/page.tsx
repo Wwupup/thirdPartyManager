@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { loadPackageYamlByProjName } from '@/lib/loadPackageYaml';
-import { getPowerShellBuildSnippet } from '@/lib/powershellBuildSnippet';
+import { getBuildSnippet } from '@/lib/powershellBuildSnippet';
 import { readRepoTextFileAsync } from '@/lib/readRepoMarkdown';
 import styles from '../../page.module.css';
 import { PackageWorkbench, type DocPanel } from './PackageWorkbench';
@@ -26,7 +26,7 @@ export default async function PackagePage({ params }: PageProps) {
     );
   }
   const pkg = loaded.data;
-  const psSnippet = getPowerShellBuildSnippet(pkg.projName);
+  const buildSnippet = getBuildSnippet(pkg.projName);
 
   const extra = pkg.docs.extraReadmes ?? [];
   const docPaths = [pkg.docs.buildGuideMd, ...extra];
@@ -56,7 +56,7 @@ export default async function PackagePage({ params }: PageProps) {
       <p className={styles.inlineNav}>
         <Link href="/">← Packages</Link>
         <span aria-hidden="true">·</span>
-        <Link href="/thirdparty-config">thirdparty-config.ps1</Link>
+        <Link href="/thirdparty-config">thirdparty-config.py</Link>
       </p>
       <PackageWorkbench
         projName={pkg.projName}
@@ -65,9 +65,9 @@ export default async function PackagePage({ params }: PageProps) {
         docs={docs}
         cmakeOptionDefs={pkg.cmakeOptionDefs}
         initialCmakeOptions={pkg.cmakeOptions}
-        psRunSnippet={psSnippet.snippet}
-        psBuildScriptExists={psSnippet.buildScriptExists}
-        psBuildScriptRelPath={psSnippet.buildScriptRelPath}
+        buildRunSnippet={buildSnippet.snippet}
+        buildScriptExists={buildSnippet.buildScriptExists}
+        buildScriptRelPath={buildSnippet.buildScriptRelPath}
       />
     </main>
   );

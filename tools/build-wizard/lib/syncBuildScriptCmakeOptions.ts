@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import type { PackageYaml } from './packageTypes';
-import { getBuildGuideDir } from './repoRoot';
+import { getScriptsDir } from './repoRoot';
 
 export type ScriptSyncResult = {
   scriptRelPath: string;
@@ -18,21 +18,21 @@ function escapeRegex(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function formatPs1Scalar(value: string): string {
+function formatPyScalar(value: string): string {
   const v = value.trim().replace(/\\/g, '/');
   if (v === '') return "''";
-  if (/^[\w./:=+-]+$/.test(v) && !v.includes("'")) return v;
-  return `'${v.replace(/'/g, "''")}'`;
+  if (/^[\w./:=+-]+$/.test(v) && !v.includes("'")) return `'${v}'`;
+  return `'${v.replace(/'/g, "\\'")}'`;
 }
 
 /**
- * Rewrite `source/build-guide/<projName>-build.ps1` so literal `-DVAR=ON|OFF` (and string/path literals without `$` RHS) match wizard YAML.
- * Conventions: `source/build-guide/WIZARD-CMAKE-SYNC.md`.
+ * Rewrite `scripts/<projName>-build.py` so literal `'-DVAR=ON'` / `'-DVAR=OFF'` (and string/path literals) match wizard YAML.
+ * Conventions: `docs/WIZARD-CMAKE-SYNC.md`.
  */
 export function syncBuildScriptWithCmakeOptions(projName: string, pkg: PackageYaml): ScriptSyncResult {
-  const scriptName = `${projName}-build.ps1`;
-  const scriptPath = path.join(getBuildGuideDir(), scriptName);
-  const scriptRelPath = path.join('source', 'build-guide', scriptName).replace(/\\/g, '/');
+  const scriptName = `${projName}-build.py`;
+  const scriptPath = path.join(getScriptsDir(), scriptName);
+  const scriptRelPath = path.join('scripts', scriptName).replace(/\\/g, '/');
   const applied: string[] = [];
   const skipped: string[] = [];
   const warnings: string[] = [];
@@ -72,9 +72,9 @@ export function syncBuildScriptWithCmakeOptions(projName: string, pkg: PackageYa
       const re = new RegExp(`(-D${escapeRegex(def.id)}=)([^,\\r\\n]+)`, 'g');
       let replaced = 0;
       text = text.replace(re, (full, prefix: string, oldVal: string) => {
-        if (oldVal.includes('$')) return full;
+        if (oldVal.includes('config') || oldVal.includes('{')) return full;
         replaced++;
-        return `${prefix}${formatPs1Scalar(raw)}`;
+        return `${prefix}${formatPyScalar(raw)}`;
       });
       if (replaced > 0) {
         applied.push(`${def.id}=… (${replaced} occurrence(s))`);

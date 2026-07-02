@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "thirdParty build-wizard",
   description:
-    "Browse build docs, edit CMake option intent (YAML), and maintain thirdparty-config.ps1",
+    "Browse build docs, edit CMake option intent (YAML), and maintain thirdparty-config.py",
 };
 
 export default function RootLayout({
@@ -37,7 +37,7 @@ export default function RootLayout({
                 Packages
               </Link>
               <Link href="/thirdparty-config" className="bw-navLink">
-                thirdparty-config.ps1
+                thirdparty-config.py
               </Link>
             </nav>
           </div>

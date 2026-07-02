@@ -18,8 +18,8 @@ export default function Home() {
       <div className={styles.hero}>
         <h1>thirdParty build-wizard</h1>
         <p className={styles.muted}>
-          Browse build-guide markdown, edit key CMake-style flags (stored in YAML), and maintain{' '}
-          <code>thirdParty/thirdparty-config.ps1</code>.
+          Browse build docs, edit key CMake-style flags (stored in YAML), and maintain{' '}
+          <code>thirdParty/thirdparty-config.py</code>.
         </p>
       </div>
       <div className={styles.tableWrap}>

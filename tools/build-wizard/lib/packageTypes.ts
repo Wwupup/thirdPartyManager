@@ -17,7 +17,7 @@ export type PackageDocs = {
 
 /**
  * schemaVersion 2 — tool focuses on docs + editable CMake-like flags + thirdParty config;
- * YAML files live under source/build-guide/wizard/; build scripts stay under source/build-guide/.
+ * YAML files live under scripts/wizard/; build scripts stay under scripts/; docs under docs/.
  */
 export type PackageYaml = {
   schemaVersion: 2;

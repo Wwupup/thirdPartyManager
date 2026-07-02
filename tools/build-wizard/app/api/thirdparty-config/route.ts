@@ -14,7 +14,7 @@ export async function GET() {
   const { data } = loaded;
   return NextResponse.json({
     repoRoot: data.repoRoot,
-    pathPs1: data.pathPs1,
+    pathPy: data.pathPy,
     pathExample: data.pathExample,
     exists: data.exists,
     content: data.content,
@@ -37,9 +37,9 @@ export async function PUT(req: Request) {
     if (typeof content !== 'string') {
       return NextResponse.json({ error: 'content must be a string' }, { status: 400 });
     }
-    const pathPs1 = getThirdPartyConfigPath();
-    fs.mkdirSync(path.dirname(pathPs1), { recursive: true });
-    fs.writeFileSync(pathPs1, content, 'utf8');
+    const pathPy = getThirdPartyConfigPath();
+    fs.mkdirSync(path.dirname(pathPy), { recursive: true });
+    fs.writeFileSync(pathPy, content, 'utf8');
     return NextResponse.json({ ok: true });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);

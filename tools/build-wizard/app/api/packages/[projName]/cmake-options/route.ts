@@ -49,7 +49,7 @@ export async function PATCH(req: Request, ctx: Params) {
     return NextResponse.json({
       ok: true,
       scriptSync: {
-        scriptRelPath: `source/build-guide/${projName}-build.ps1`,
+        scriptRelPath: `scripts/${projName}-build.py`,
         scriptUpdated: false,
         applied: [],
         skipped: [],
