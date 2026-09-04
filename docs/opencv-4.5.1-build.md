@@ -19,7 +19,7 @@ OpenCV 使用 **CMake**（要求 **3.5.1+**；建议使用与 **Visual Studio 20
 | **磁盘与时间** | 完整编译体量大，请预留 **数十 GB** 磁盘与 **较长** 编译时间（视 CPU 与选项而定） |
 | **网络** | 本仓库脚本默认 **`-DWITH_IPP=OFF`**，减少首次配置时的自动下载；若需要 IPP 加速，请从 `opencv-4.5.1-build.ps1` 中移除该选项并接受可能的联网下载 |
 | **NASM（可选）** | 部分 SIMD 路径可受益；在 `thirdParty/thirdparty-config.py` 中设置 **`$ThirdParty_NasmCompiler`**（见示例 `thirdparty-config.example.ps1`） |
-| **FFmpeg（可选）** | 若希望 CMake 在系统/前缀中查找 FFmpeg，可设置 **`$ThirdParty_FFmpegRoot`**；脚本会传入 **`CMAKE_PREFIX_PATH`**（空则省略） |
+| **FFmpeg** | 脚本 **`WITH_FFMPEG=ON`**，OpenCV 启用 FFmpeg videoio 后端（官方 LGPL 封装）用于视频编解码；需联网下载 `opencv_videoio_ffmpeg` 封装（见 2.4-A） |
 | **opencv_contrib（可选）** | 与主源码**同一次发行 / 同 tag** 的 contrib（推荐目录名 **`source/opencv_contrib-4.5.1`**，其中含 **`modules`**）。脚本会**自动检测**并设置 **`OPENCV_EXTRA_MODULES_PATH`**；详见下文「contrib 与版本」 |
 | **环境变量 `OPENCV_EXTRA_MODULES_PATH`（可选）** | 若设置，须为 contrib 下 **`modules`** 目录的**绝对路径**；脚本**优先**使用该路径，不再扫描 `source/opencv_contrib-*` |
 
@@ -215,7 +215,7 @@ OpenCV 的 `ocv_download` 会先把文件放进**全局下载缓存**，再复�
 | `BUILD_JAVA` / `BUILD_opencv_python*` | `OFF` | 避免依赖 JDK / Python 开发环境 |
 | `WITH_CUDA` | `OFF` | 不探测 CUDA；若本机已装 CUDA 可自行改为 `ON` 并配置工具链 |
 | `WITH_IPP` | 脚本 **`OFF`**（与 CMake 行一致） | 脚本为离线友好默认关闭；删除该行可恢复上游自动探测/下载行为 |
-| `WITH_FFMPEG` | 与 **wizard YAML** 一致（当前 **`ON`**） | **`OFF`** 跳过 Windows 预编译 FFmpeg 封装下载，仍可用 MSMF 等 |
+| `WITH_FFMPEG` | 与 **wizard YAML** 一致（当前 **`ON`**） | **`ON`**：下载 Windows 预编译 FFmpeg 封装并启用 FFmpeg videoio 后端（官方 LGPL）；**`OFF`**：跳过下载、不编 FFmpeg 后端 |
 | `BUILD_opencv_gapi` | 与 **wizard YAML** 一致（当前 **`OFF`**） | **`OFF`** 不编 G-API、不下载 ADE |
 | `BUILD_opencv_face` | 有 contrib 时与 **wizard YAML** 一致（当前 **`OFF`**） | **`OFF`** 不编 contrib face、不下载 landmark 模型 |
 | `BUILD_opencv_xfeatures2d` | 有 contrib 时与 **wizard YAML** 一致（当前 **`OFF`**） | **`OFF`** 不编 contrib xfeatures2d、不下载 boostdesc/vgg |
