@@ -5,7 +5,7 @@
 #
 # NOTE: the part after the THIRD_PARTY_ prefix must match the camelCase key each
 # build script reads via config.get(...). e.g. THIRD_PARTY_FFmpegRoot -> 'FFmpegRoot'.
-# thirdparty-load-config.py only strips the THIRD_PARTY_ prefix; it does not rename.
+# thirdparty_load_config.py only strips the THIRD_PARTY_ prefix; it does not rename.
 
 # OpenSSL Win64 (CMake FindOpenSSL). Required when building Eclipse Paho MQTT C/C++ with PAHO_WITH_SSL=ON.
 THIRD_PARTY_OpensslRoot = 'E:/ThirdParty/OpenSSL-Win64'
