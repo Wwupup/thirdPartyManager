@@ -86,6 +86,9 @@ public:
     double creation_time() const;
     double duration() const;
     double reference();
+    // Where the container timeline starts. Decoded frame PTS are absolute, so a caller
+    // that wants a position measured from the first frame must subtract this.
+    double start_time() const;
 
     FFmpegDecoderAudio & audio_decoder();
     FFmpegDecoderVideo & video_decoder();
@@ -166,6 +169,12 @@ inline double FFmpegDecoder::duration() const
 inline double FFmpegDecoder::reference()
 {
     return m_clocks.getCurrentTime();    
+}
+
+
+inline double FFmpegDecoder::start_time() const
+{
+    return m_clocks.getStartTime();
 }
 
 

@@ -5,6 +5,7 @@
 #include <osg/Notify>
 #include <osgDB/FileNameUtils>
 
+#include <algorithm>
 #include <cassert>
 #include <limits>
 #include <stdexcept>
@@ -228,6 +229,7 @@ bool FFmpegDecoder::readNextPacket()
 void FFmpegDecoder::rewind()
 {
     m_pending_packet.clear();
+    m_video_decoder.clearSeekTarget();
 
     flushAudioQueue();
     flushVideoQueue();
@@ -246,6 +248,10 @@ void FFmpegDecoder::seek(double time)
 void FFmpegDecoder::pause()
 {
     m_pending_packet.clear();
+
+    // A landing that is still pending must not survive a pause, or the picture would
+    // jump to the seek target after the caller has already stopped on a frame.
+    m_video_decoder.clearSeekTarget();
 
     flushAudioQueue();
     flushVideoQueue();
@@ -397,19 +403,45 @@ void FFmpegDecoder::seekButDontFlushQueues(double time)
 {
     const AVRational AvTimeBaseQ = { 1, AV_TIME_BASE }; // = AV_TIME_BASE_Q
 
-    const int64_t pos = int64_t(m_clocks.getStartTime()+time * double(AV_TIME_BASE));
+    // A target the file has no frame for can never be reached, and asking for it only
+    // creates a landing that never happens. Clamp into the last frame.
+    const double frame_duration_sec = (m_video_decoder.frameRate() > 1e-3)
+        ? (1.0 / m_video_decoder.frameRate())
+        : (1.0 / 30.0);
+    double clamped_time = time;
+    if (m_duration > 0.0 && clamped_time > m_duration - frame_duration_sec)
+        clamped_time = (std::max)(0.0, m_duration - frame_duration_sec);
+
+    const int64_t pos = int64_t(m_clocks.getStartTime()+clamped_time * double(AV_TIME_BASE));
     const int64_t seek_target = av_rescale_q(pos, AvTimeBaseQ, m_video_stream->time_base);
 
-    m_clocks.setSeekTime(time);
+    m_clocks.setSeekTime(clamped_time);
 
+    // The instant the video thread must land on, expressed in the container timeline -
+    // the same timeline the decoded frames' PTS are in - so it can compare them.
+    m_video_decoder.setSeekTarget(m_clocks.getStartTime() + clamped_time);
+
+    // AVSEEK_FLAG_BACKWARD, which this fork inherited as "flags = 0". Without it the
+    // demuxer seeks forward to the next keyframe, which has two measured consequences
+    // on the project's own assets: every seek lands up to a whole GOP LATE, and a
+    // target past the last keyframe makes av_seek_frame fail outright.
     int error = 0;
-    if ((error = av_seek_frame(m_format_context.get(), m_video_index, seek_target, 0/*AVSEEK_FLAG_BYTE |*/ /*AVSEEK_FLAG_BACKWARD*/)) < 0) {
-        OSG_FATAL << "av_seek_frame() returned " << AvStrError(error) << std::endl;
-        throw std::runtime_error("av_seek_frame failed()");
+    if ((error = av_seek_frame(m_format_context.get(), m_video_index, seek_target, AVSEEK_FLAG_BACKWARD)) < 0) {        // A failed seek must not end the stream. It used to throw out of the stream
+        // thread, which killed playback silently and for good; now the position simply
+        // stays where it was and the failure is reported.
+        OSG_WARN << "av_seek_frame() to " << clamped_time << "s returned " << AvStrError(error)
+                 << "; keeping the current position" << std::endl;
+        m_video_decoder.clearSeekTarget();
+        m_state = NORMAL;
+        return;
     }
 
-    m_clocks.seek(time);
+    m_clocks.seek(clamped_time);
     m_state = SEEKING;
+
+    OSG_INFO << "ffmpeg::seek requested " << time << "s, clamped " << clamped_time
+             << "s, sample " << seek_target << ", duration " << m_duration << "s"
+             << std::endl;
 }
 
 

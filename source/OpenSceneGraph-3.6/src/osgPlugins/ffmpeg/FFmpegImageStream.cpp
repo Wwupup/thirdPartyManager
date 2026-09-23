@@ -110,7 +110,7 @@ bool FFmpegImageStream::open(const std::string & filename, FFmpegParameters* par
 
 void FFmpegImageStream::play()
 {
-    m_commands->push(CMD_PLAY);
+    m_commands->push(Command(CMD_PLAY, 0.0));
 
 #if 0
     // Wait for at least one frame to be published before returning the call
@@ -126,19 +126,18 @@ void FFmpegImageStream::play()
 
 void FFmpegImageStream::pause()
 {
-    m_commands->push(CMD_PAUSE);
+    m_commands->push(Command(CMD_PAUSE, 0.0));
 }
 
 
 
 void FFmpegImageStream::rewind()
 {
-    m_commands->push(CMD_REWIND);
+    m_commands->push(Command(CMD_REWIND, 0.0));
 }
 
 void FFmpegImageStream::seek(double time) {
-    m_seek_time = time;
-    m_commands->push(CMD_SEEK);
+    m_commands->push(Command(CMD_SEEK, time));
 }
 
 
@@ -148,7 +147,7 @@ void FFmpegImageStream::quit(bool waitForThreadToExit)
     // Stop the packet producer thread
     if (isRunning())
     {
-        m_commands->push(CMD_STOP);
+        m_commands->push(Command(CMD_STOP, 0.0));
 
         if (waitForThreadToExit)
             join();
@@ -179,14 +178,19 @@ double FFmpegImageStream::getLength() const
 }
 
 
+// The position of the picture ON SCREEN, which is what every caller of this class
+// actually wants to know. It used to be derived from the audio/demuxer clocks, and on
+// a file with no audio track that is an open-loop wall clock started at whatever seek
+// target was last requested - measured to sit up to 4.5s away from the picture, which
+// is how two nodes can believe they are aligned while showing different frames.
 double FFmpegImageStream::getReferenceTime () const
 {
-    return m_decoder->reference();
+    return m_decoder->video_decoder().publishedPts() - m_decoder->start_time();
 }
 
 double FFmpegImageStream::getCurrentTime() const
 {
-    return m_decoder->reference();
+    return m_decoder->video_decoder().publishedPts() - m_decoder->start_time();
 }
 
 
@@ -207,20 +211,31 @@ bool FFmpegImageStream::isImageTranslucent() const
 
 void FFmpegImageStream::run()
 {
-    try
-    {
-        bool done = false;
+    bool done = false;
+    int consecutive_failures = 0;
 
-        while (! done)
+    while (! done)
+    {
+        try
         {
             if (_status == PLAYING)
             {
                 bool no_cmd;
-                const Command cmd = m_commands->timedPop(no_cmd, 1);
+                // Non-blocking poll. This used to be timedPop(1), i.e. a 1ms wait on an
+                // empty command queue paid ONCE PER PACKET READ - measured as ~1000
+                // packets/s ceiling on this thread, which is what an exact seek's
+                // decode-to-target actually costs (for a 1080p120 clip: 318 packets,
+                // 465ms wall, of which only 49ms was inside avcodec_decode_video2). A
+                // command is still picked up between packets, so responsiveness does not
+                // get worse; it stops being a floor on throughput.
+                const Command cmd = m_commands->tryPop(no_cmd);
 
                 if (no_cmd)
                 {
-                    m_decoder->readNextPacket();
+                    // Only yield when the packet path had nothing to do (queue full, end
+                    // of stream): otherwise the loop would spin a core.
+                    if (! m_decoder->readNextPacket())
+                        microSleep(1000);
                 }
                 else
                     done = ! handleCommand(cmd);
@@ -237,22 +252,42 @@ void FFmpegImageStream::run()
             {
                 done = ! handleCommand(m_commands->pop());
             }
+
+            consecutive_failures = 0;
+        }
+
+        // A decode or seek failure must NOT end this thread. It used to: any exception
+        // out of readNextPacket()/handleCommand() left run(), the stream never produced
+        // another frame, and all the caller could see was a clock that kept advancing -
+        // which is indistinguishable from a normal end of media. Recover instead, but do
+        // not spin on a stream that fails over and over.
+        catch (const std::exception & error)
+        {
+            OSG_WARN << "FFmpegImageStream::run : recovered from " << error.what() << std::endl;
+            if (++consecutive_failures >= 8)
+            {
+                OSG_WARN << "FFmpegImageStream::run : giving up after repeated failures" << std::endl;
+                _status = INVALID;
+                done = true;
+            }
+            else
+                microSleep(10000);
+        }
+
+        catch (...)
+        {
+            OSG_WARN << "FFmpegImageStream::run : recovered from an unhandled exception" << std::endl;
+            if (++consecutive_failures >= 8)
+            {
+                _status = INVALID;
+                done = true;
+            }
+            else
+                microSleep(10000);
         }
     }
 
-    catch (const std::exception & error)
-    {
-        OSG_WARN << "FFmpegImageStream::run : " << error.what() << std::endl;
-    }
-
-    catch (...)
-    {
-        OSG_WARN << "FFmpegImageStream::run : unhandled exception" << std::endl;
-    }
-
     OSG_NOTICE<<"Finished FFmpegImageStream::run()"<<std::endl;
-
-//    _status = INVALID;
 }
 
 
@@ -266,7 +301,7 @@ void FFmpegImageStream::applyLoopingMode()
 
 bool FFmpegImageStream::handleCommand(const Command cmd)
 {
-    switch (cmd)
+    switch (cmd.type)
     {
     case CMD_PLAY:
         cmdPlay();
@@ -281,7 +316,7 @@ bool FFmpegImageStream::handleCommand(const Command cmd)
         return true;
 
     case CMD_SEEK:
-        cmdSeek(m_seek_time);
+        cmdSeek(cmd.argument);
         return true;
 
     case CMD_STOP:

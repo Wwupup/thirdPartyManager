@@ -48,13 +48,25 @@ namespace osgFFmpeg
 
     private:
 
-        enum Command
+        enum CommandType
         {
             CMD_PLAY,
             CMD_PAUSE,
             CMD_STOP,
             CMD_REWIND,
             CMD_SEEK
+        };
+
+        // A seek target travels WITH its command. It used to be a plain member written
+        // by the caller thread and read by the stream thread - a data race, and two
+        // seeks issued back to back silently collapsed into the last one.
+        struct Command
+        {
+            Command() : type(CMD_PLAY), argument(0.0) {}
+            Command(CommandType type_, double argument_)
+                : type(type_), argument(argument_) {}
+            CommandType type;
+            double      argument;
         };
 
         typedef MessageQueue<Command> CommandQueue;
@@ -80,7 +92,6 @@ namespace osgFFmpeg
         Mutex            m_mutex;
         Condition        m_frame_published_cond;
         bool             m_frame_published_flag;
-        double           m_seek_time;
 
         osg::Timer_t _lastUpdateTS;     ///< Timestamp for last frame update
     };
