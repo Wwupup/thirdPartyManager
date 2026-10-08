@@ -1,0 +1,27 @@
+schemaVersion: 2
+projName: Spout2-lean
+displayName: Spout2-lean (Spout 2.007.011)
+docs:
+  buildGuideMd: docs/Spout2-lean-build.md
+cmakeOptionDefs:
+  - id: SPOUT_BUILD_CMT
+    type: bool
+    label: 静态 MSVC 运行时 (/MT)
+    help: 开=按上游默认用 /MT、/MTd 静态 CRT；关=用 CMake 默认的 /MD、/MDd。本仓库默认关，与其它库保持一致的动态 CRT；仅当你的工程也用 /MT 时才打开。
+  - id: SPOUT_BUILD_LIBRARY
+    type: bool
+    label: 构建 SpoutLibrary
+    help: 生成 C 兼容的 SpoutLibrary.dll 与导入库，便于从 C 或其它语言调用 Spout。默认开。
+  - id: SPOUT_BUILD_SPOUTDX
+    type: bool
+    label: 构建 SpoutDX (DirectX 11)
+    help: 额外生成 SpoutDX.dll 与 SpoutDX_static.lib。只做 OpenGL 纹理共享时不需要。默认关。
+  - id: SPOUT_BUILD_SPOUTDX_EXAMPLES
+    type: bool
+    label: 构建 SpoutDX 示例
+    help: 构建 SpoutDX 的 Tutorial04/07 与 Windows Sender/Receiver 示例工程，需同时打开「构建 SpoutDX」。默认关。
+cmakeOptions:
+  SPOUT_BUILD_CMT: false
+  SPOUT_BUILD_LIBRARY: true
+  SPOUT_BUILD_SPOUTDX: false
+  SPOUT_BUILD_SPOUTDX_EXAMPLES: false

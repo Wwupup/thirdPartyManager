@@ -40,6 +40,7 @@
 | Eclipse Paho MQTT C++ | `paho.mqtt.cpp-1.6.0` | MQTT C++ 客户端（依赖 Paho C） | [`docs/paho.mqtt.cpp-1.6.0-build.md`](docs/paho.mqtt.cpp-1.6.0-build.md) | [`scripts/paho.mqtt.cpp-1.6.0-build.py`](scripts/paho.mqtt.cpp-1.6.0-build.py) |
 | libtiff | `libtiff-4.7.1` | TIFF 图像库（推荐先编 zlib、libjpeg-turbo） | [`docs/libtiff-4.7.1-build.md`](docs/libtiff-4.7.1-build.md) | [`scripts/libtiff-4.7.1-build.py`](scripts/libtiff-4.7.1-build.py) |
 | Draco | `draco-1.5.7` | 3D 网格与点云压缩库 | [`docs/draco-1.5.7-build.md`](docs/draco-1.5.7-build.md) | [`scripts/draco-1.5.7-build.py`](scripts/draco-1.5.7-build.py) |
+| Spout2-lean | `Spout2-lean` | Spout 2.007.011 精简分支：Windows 上应用间共享 OpenGL/DirectX 纹理（SpoutGL 静态+动态、可选 SpoutLibrary / SpoutDX），附 `SpoutSender` / `SpoutReceiver` 收发验证工具。**仅 Windows** | [`docs/Spout2-lean-build.md`](docs/Spout2-lean-build.md) | [`scripts/Spout2-lean-build.py`](scripts/Spout2-lean-build.py) |
 
 新增库时：复制 `scripts/_TEMPLATE-build.py` 与 `docs/_TEMPLATE-build.md`，并按 Skill **`thirdparty-windows-build`**（[`.cursor/skills/thirdparty-windows-build/SKILL.md`](.cursor/skills/thirdparty-windows-build/SKILL.md)）落地；**完成后请在本表增加一行**，便于检索。
 
