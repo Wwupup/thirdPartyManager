@@ -1,0 +1,12 @@
+schemaVersion: 2
+projName: miniz-3.1.1
+displayName: miniz 3.1.1
+docs:
+  buildGuideMd: docs/miniz-3.1.1-build.md
+cmakeOptionDefs:
+  - id: MINIZ_NO_ARCHIVE_APIS
+    type: bool
+    label: 去掉 ZIP 归档 API
+    help: 打开后不编译 mz_zip_* 归档读写接口，库更小。该宏会改变 miniz.h 对外声明的 API，使用方必须同样定义 MINIZ_NO_ARCHIVE_APIS；本包不导出 CMake 包配置，仓库外使用方需自己加。默认关。
+cmakeOptions:
+  MINIZ_NO_ARCHIVE_APIS: false

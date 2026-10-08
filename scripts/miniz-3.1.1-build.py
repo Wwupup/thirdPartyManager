@@ -4,8 +4,9 @@
 Windows: Visual Studio 2022, x64 host.
 macOS:   Apple Clang (Xcode Command Line Tools), native arch.
 
-miniz is a single-file amalgamated library. A minimal CMakeLists.txt is
-generated since the upstream release only ships miniz.c + miniz.h.
+miniz is an amalgamated single-file library (miniz.c + miniz.h). Upstream ships
+no build system for that pair, so source/miniz-3.1.1/CMakeLists.txt is a local
+addition to this repository, and the delivery is the static library only.
 """
 
 import platform
@@ -13,20 +14,16 @@ import subprocess
 import sys
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parent.parent
 PROJ_NAME = 'miniz-3.1.1'
 SRC = ROOT / 'source' / PROJ_NAME
 
-CMAKE_CONTENT = '''cmake_minimum_required(VERSION 3.16)
-project(miniz LANGUAGES C)
-
-add_library(miniz STATIC miniz.c miniz.h)
-target_include_directories(miniz PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>" "$<INSTALL_INTERFACE:include>")
-
-install(TARGETS miniz ARCHIVE DESTINATION lib)
-install(FILES miniz.h DESTINATION include)
-'''
+# Wizard-managed CMake cache variables: keep each as a literal '-D<Id>=ON|OFF'
+# string (docs/WIZARD-CMAKE-SYNC.md) so the build wizard can rewrite it. Both
+# configure calls below carry the same lines, as that document requires.
+COMMON_OPTIONS = [
+    '-DMINIZ_NO_ARCHIVE_APIS=OFF',
+]
 
 
 def run(cmd):
@@ -34,16 +31,7 @@ def run(cmd):
     subprocess.run(cmd, check=True)
 
 
-def ensure_cmake():
-    cmake_file = SRC / 'CMakeLists.txt'
-    if not cmake_file.exists():
-        cmake_file.write_text(CMAKE_CONTENT, encoding='utf-8')
-        print(f'  Generated {cmake_file}')
-
-
 def build_windows():
-    ensure_cmake()
-
     tag = 'vs2022-x64'
     build_dir = ROOT / 'build' / PROJ_NAME
     install_release = ROOT / 'lib' / PROJ_NAME / f'{tag}-release-static'
@@ -58,6 +46,7 @@ def build_windows():
         f'-DCMAKE_INSTALL_PREFIX={install_release}',
         '-S', str(SRC),
         '-B', str(build_dir),
+        *COMMON_OPTIONS,
     ]
     run(args)
     run(['cmake', '--build', str(build_dir), '--config', 'Release'])
@@ -71,8 +60,6 @@ def build_windows():
 
 
 def build_macos():
-    ensure_cmake()
-
     arch = platform.machine()
     tag = f'macos-{arch}'
     lib_root = ROOT / 'lib' / PROJ_NAME
@@ -92,6 +79,7 @@ def build_macos():
             f'-DCMAKE_INSTALL_PREFIX={prefix}',
             '-S', str(SRC),
             '-B', str(build_dir),
+            *COMMON_OPTIONS,
         ]
         run(args)
         run(['cmake', '--build', str(build_dir)])
@@ -103,6 +91,10 @@ def build_macos():
 def main():
     if not SRC.is_dir():
         sys.exit(f'Source directory not found: {SRC}')
+    if not (SRC / 'CMakeLists.txt').is_file():
+        sys.exit(f'Missing {SRC / "CMakeLists.txt"}: it is a local addition to this '
+                 f'repository (upstream ships no build system for the amalgamated '
+                 f'pair) and must be kept.')
 
     system = platform.system()
     if system == 'Windows':
