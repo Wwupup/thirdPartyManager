@@ -24,7 +24,7 @@ USAGE
   python ... --install-to <app>/engine/build/Release/osgPlugins-3.6.5 --kill mapping_app.exe
 
   <dist> is an OSG install (include/ + lib/); <sdk> is an FFmpeg shared build with
-  include/ + lib/ import libraries (see thirdparty-config.py's ThirdParty_FFmpegRoot).
+  include/ + lib/ import libraries (see thirdparty-config.py's THIRD_PARTY_FFmpegRoot).
 """
 import argparse
 import os

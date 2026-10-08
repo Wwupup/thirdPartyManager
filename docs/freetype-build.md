@@ -38,19 +38,17 @@ FreeType 使用 **CMake**（要求 **3.12+**，见顶层 `CMakeLists.txt`）。
 | 安装（动态 Release / Debug） | `{ROOT}\lib\freetype\vs2022-x64-release`、`...\vs2022-x64-debug` |
 | 安装（静态 Release / Debug） | `{ROOT}\lib\freetype\vs2022-x64-release-static`、`...\vs2022-x64-debug-static` |
 
-### 2.1 推荐：PowerShell 脚本
+### 2.1 推荐：Python 脚本
 
 仓库内脚本：`scripts/freetype-build.py`
 
-1. 在仓库根目录的 **`thirdParty`** 文件夹内准备好 **`thirdparty-config.ps1`**（从 **`thirdparty-config.example.ps1`** 复制）；脚本会自动加载，一般无需改 `$Root`。
-2. 在 **Developer PowerShell for VS 2022** 中执行：
+1. 本脚本不读取仓库外配置，无需 `thirdParty/thirdparty-config.py`。
+2. 在 **Developer PowerShell for VS 2022** 中，于仓库根目录执行：
 
-```powershell
-Set-Location E:\projects\thirdParty\source\build-guide
-.\freetype-build.ps1
+```bash
+# Windows (Developer PowerShell for VS 2022)
+python scripts/freetype-build.py
 ```
-
-若遇执行策略限制：`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
 
 ### 2.2 等价要点（自行执行时）
 
@@ -95,8 +93,8 @@ Set-Location E:\projects\thirdParty\source\build-guide
 FreeType 默认未配置单独测试目标；可做最小验证：
 
 ```powershell
-Test-Path E:\projects\thirdParty\lib\freetype\vs2022-x64-release\include\freetype2\ft2build.h
-Test-Path E:\projects\thirdParty\lib\freetype\vs2022-x64-release\lib
+Test-Path E:\projects\thirdPartyManager\lib\freetype\vs2022-x64-release\include\freetype2\ft2build.h
+Test-Path E:\projects\thirdPartyManager\lib\freetype\vs2022-x64-release\lib
 ```
 
 ---

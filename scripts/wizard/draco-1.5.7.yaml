@@ -2,7 +2,7 @@ schemaVersion: 2
 projName: draco-1.5.7
 displayName: Draco 1.5.7
 docs:
-  buildGuideMd: source/build-guide/draco-1.5.7-windows.md
+  buildGuideMd: docs/draco-1.5.7-build.md
 cmakeOptionDefs:
   - id: DRACO_TESTS
     type: bool

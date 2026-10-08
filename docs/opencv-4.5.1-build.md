@@ -17,8 +17,8 @@ OpenCV 使用 **CMake**（要求 **3.5.1+**；建议使用与 **Visual Studio 20
 
 **MSVC 与自带 protobuf：** OpenCV 4.5.1 自带的 **protobuf** 头文件曾写死使用 **`std::hash_compare`**（旧 STL）。从 **Visual Studio 2017（MSVC 1910）** 起该类型已从标准库移除，编译会出现 **`hash.h` 模板 / `C2143` 缺少 `,`** 一类错误。本仓库已在 **`source/opencv-4.5.1/3rdparty/protobuf/src/google/protobuf/stubs/hash.h`** 做兼容修改（新编译器走 **`std::hash` + `unordered_*`** 分支）。若你换用其它未打补丁的 OpenCV 树，可合并同一修改，或查阅上游 **`BUILD_PROTOBUF=OFF`** 使用外部 protobuf。 |
 | **磁盘与时间** | 完整编译体量大，请预留 **数十 GB** 磁盘与 **较长** 编译时间（视 CPU 与选项而定） |
-| **网络** | 本仓库脚本默认 **`-DWITH_IPP=OFF`**，减少首次配置时的自动下载；若需要 IPP 加速，请从 `opencv-4.5.1-build.ps1` 中移除该选项并接受可能的联网下载 |
-| **NASM（可选）** | 部分 SIMD 路径可受益；在 `thirdParty/thirdparty-config.py` 中设置 **`$ThirdParty_NasmCompiler`**（见示例 `thirdparty-config.example.ps1`） |
+| **网络** | 本仓库脚本默认 **`-DWITH_IPP=OFF`**，减少首次配置时的自动下载；若需要 IPP 加速，请从 `scripts/opencv-4.5.1-build.py` 中移除该选项并接受可能的联网下载 |
+| **NASM（可选）** | 部分 SIMD 路径可受益；在 `thirdParty/thirdparty-config.py` 中设置 **`THIRD_PARTY_NasmCompiler`**（见示例 `thirdparty-config.example.py`） |
 | **FFmpeg** | 脚本 **`WITH_FFMPEG=ON`**，OpenCV 启用 FFmpeg videoio 后端（官方 LGPL 封装）用于视频编解码；需联网下载 `opencv_videoio_ffmpeg` 封装（见 2.4-A） |
 | **opencv_contrib（可选）** | 与主源码**同一次发行 / 同 tag** 的 contrib（推荐目录名 **`source/opencv_contrib-4.5.1`**，其中含 **`modules`**）。脚本会**自动检测**并设置 **`OPENCV_EXTRA_MODULES_PATH`**；详见下文「contrib 与版本」 |
 | **环境变量 `OPENCV_EXTRA_MODULES_PATH`（可选）** | 若设置，须为 contrib 下 **`modules`** 目录的**绝对路径**；脚本**优先**使用该路径，不再扫描 `source/opencv_contrib-*` |
@@ -40,25 +40,23 @@ OpenCV 使用 **CMake**（要求 **3.5.1+**；建议使用与 **Visual Studio 20
 | 安装（动态 Release / Debug） | `{ROOT}\lib\opencv-4.5.1\vs2022-x64-release`、`...\vs2022-x64-debug` |
 | 安装（静态 Release / Debug） | `{ROOT}\lib\opencv-4.5.1\vs2022-x64-release-static`、`...\vs2022-x64-debug-static` |
 
-### 2.1 推荐：PowerShell 脚本
+### 2.1 推荐：Python 脚本
 
 仓库内脚本：`scripts/opencv-4.5.1-build.py`
 
-1. 在仓库根目录的 **`thirdParty`** 文件夹内准备好 **`thirdparty-config.ps1`**（从 **`thirdparty-config.example.ps1`** 复制）；按需填写 **`$ThirdParty_*`**（NASM、FFmpeg 等可选）。
-2. 在 **Developer PowerShell for VS 2022** 中执行：
+1. 在仓库根目录的 **`thirdParty`** 文件夹内准备好 **`thirdparty-config.py`**（从 **`thirdparty-config.example.py`** 复制）；按需填写 **`THIRD_PARTY_*`** 变量（NASM、FFmpeg 等可选）。
+2. 在仓库根目录的 **Developer PowerShell for VS 2022** 中执行：
 
-```powershell
-Set-Location E:\projects\thirdParty\source\build-guide
-.\opencv-4.5.1-build.ps1
+```bash
+# Windows (Developer PowerShell for VS 2022)
+python scripts/opencv-4.5.1-build.py
 ```
-
-若遇执行策略限制：`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
 
 ### 2.1.1 可选模块与联网下载（与构建向导同步）
 
-易触发 **CMake 自动下载** 或 **contrib 大模块** 的开关（如 `WITH_FFMPEG`、`BUILD_opencv_gapi`、contrib 的 `BUILD_opencv_face` 等）在 **`opencv-4.5.1-build.ps1`** 中一律写为 **字面量** `-D...=ON|OFF`，并与 **`scripts/wizard/opencv-4.5.1.yaml`** 由 **`tools/build-wizard`** 的 **Save** 保持同步；仓库约定见 **`scripts/WIZARD-CMAKE-SYNC.md`**。
+易触发 **CMake 自动下载** 或 **contrib 大模块** 的开关（如 `WITH_FFMPEG`、`BUILD_opencv_gapi`、contrib 的 `BUILD_opencv_face` 等）在 **`scripts/opencv-4.5.1-build.py`** 中一律写为 **字面量** `-D...=ON|OFF`，并与 **`scripts/wizard/opencv-4.5.1.yaml`** 由 **`tools/build-wizard`** 的 **Save** 保持同步；仓库约定见 **`docs/WIZARD-CMAKE-SYNC.md`**。
 
-在仓库内改默认：使用构建向导保存，或手工同时修改 YAML 与脚本。**不再**通过 `.\opencv-4.5.1-build.ps1 -WithFfmpeg:$false` 等脚本参数覆盖（避免与向导双源）。临时实验可直接自行调用 `cmake` 并追加 `-D`。
+在仓库内改默认：使用构建向导保存，或手工同时修改 YAML 与脚本。**不再**通过脚本命令行参数覆盖单个开关（旧 PowerShell 版本的 `-WithFfmpeg:$false` 一类；`scripts/opencv-4.5.1-build.py` 无此类参数，避免与向导双源）。临时实验可直接自行调用 `cmake` 并追加 `-D`。
 
 当未配置 **contrib**（无 `OPENCV_EXTRA_MODULES_PATH` / 未命中自动检测）时，脚本**不会**传入 `BUILD_opencv_face` 等 contrib 专用行；向导 Save 会提示这些键在脚本中未匹配，属预期。
 
@@ -69,13 +67,13 @@ Set-Location E:\projects\thirdParty\source\build-guide
 - **shared**：`-DBUILD_SHARED_LIBS=ON`，安装到上表「动态」两个前缀。  
 - **static**：`-DBUILD_SHARED_LIBS=OFF`，安装到上表「静态」两个前缀。  
 
-脚本中还默认：`BUILD_opencv_world`、各类 `BUILD_*` / `WITH_*` 等与 **`wizard/opencv-4.5.1.yaml`** 中 **`cmakeOptions`** 一致（当前为 `BUILD_opencv_world=OFF`、`WITH_FFMPEG=ON`、`BUILD_opencv_gapi=OFF` 等，以仓库内文件为准），`BUILD_TESTS`/`BUILD_PERF_TESTS`/`BUILD_EXAMPLES`/`BUILD_DOCS`/`BUILD_opencv_apps`/`BUILD_JAVA`/`BUILD_opencv_python2`/`BUILD_opencv_python3` 关闭，`BUILD_WITH_STATIC_CRT=OFF`（与常见 **`/MD`** 动态 CRT 一致），`WITH_CUDA=OFF`，`WITH_IPP=OFF`。需要时在 YAML + 脚本中增删其它 `-D...` 并遵守 **`WIZARD-CMAKE-SYNC.md`**。
+脚本中还默认：`BUILD_opencv_world`、各类 `BUILD_*` / `WITH_*` 等与 **`scripts/wizard/opencv-4.5.1.yaml`** 中 **`cmakeOptions`** 一致（当前为 `BUILD_opencv_world=OFF`、`WITH_FFMPEG=ON`、`BUILD_opencv_gapi=OFF` 等，以仓库内文件为准），`BUILD_TESTS`/`BUILD_PERF_TESTS`/`BUILD_EXAMPLES`/`BUILD_DOCS`/`BUILD_opencv_apps`/`BUILD_JAVA`/`BUILD_opencv_python2`/`BUILD_opencv_python3` 关闭，`BUILD_WITH_STATIC_CRT=OFF`（与常见 **`/MD`** 动态 CRT 一致），`WITH_CUDA=OFF`，`WITH_IPP=OFF`。需要时在 YAML + 脚本中增删其它 `-D...` 并遵守 **`docs/WIZARD-CMAKE-SYNC.md`**。
 
 ### 2.3 contrib 与版本（`OPENCV_EXTRA_MODULES_PATH`）
 
 OpenCV 官方要求 **`opencv` 与 `opencv_contrib` 使用同一版本（同一 tag）**，否则 CMake 或编译阶段常出现模块缺失、API 不匹配等问题。本仓库主源码为 **4.5.1** 时，contrib 请优先使用 **`opencv_contrib-4.5.1`**（解压到 `source/opencv_contrib-4.5.1`，使存在目录 **`source/opencv_contrib-4.5.1/modules`**）。
 
-**`opencv-4.5.1-build.ps1` 的检测顺序：**
+**`scripts/opencv-4.5.1-build.py` 的检测顺序：**
 
 1. 若设置了环境变量 **`OPENCV_EXTRA_MODULES_PATH`**（指向某一 contrib 下的 **`modules`** 目录的绝对路径），则**仅使用该路径**（便于 CI 或多套 contrib 切换）。  
 2. 否则若存在 **`source/opencv_contrib-4.5.1/modules`**，则自动使用（与主版本一致，无额外警告）。  
@@ -118,7 +116,7 @@ OpenCV 的 `ocv_download` 会先把文件放进**全局下载缓存**，再复�
 1. 创建目录：`{ROOT}\source\opencv-4.5.1\.cache\ffmpeg`  
 2. 将三个文件分别保存为表中**「保存后的缓存相对路径」列**所示的相对路径与文件名（即文件名前带 **MD5 和连字符**）。  
 3. 可选校验（PowerShell）：`Get-FileHash -Algorithm MD5 -Path '...'` 得到的 Hash 应与表中 MD5 一致。  
-4. 再运行 `cmake` / `opencv-4.5.1-build.ps1`；配置阶段应命中缓存而不再联网拉这三项。
+4. 再运行 `cmake` / `scripts/opencv-4.5.1-build.py`；配置阶段应命中缓存而不再联网拉这三项。
 
 也可设置环境变量 **`OPENCV_FFMPEG_URL`** 为你的**镜像基地址**（须以 `/` 结尾且路径结构与官方 `.../ffmpeg/` 下文件名一致）；CMake 会优先使用该 URL。详见同目录 `ffmpeg.cmake` 中的 `URL` 列表顺序。
 
@@ -243,9 +241,9 @@ OpenCV 的 `ocv_download` 会先把文件放进**全局下载缓存**，再复�
 
 OpenCV 测试目标默认未构建（脚本关闭 `BUILD_TESTS`）。若自行开启 `BUILD_TESTS` 并完成构建，可在对应构建目录执行：
 
-```powershell
-Set-Location E:\projects\thirdParty\build\opencv-4.5.1\shared
-ctest -C Release --output-on-failure
+```bash
+# 在仓库根目录执行
+cd build/opencv-4.5.1/shared && ctest -C Release --output-on-failure
 ```
 
 （耗时与依赖较大，一般不必在首次集成时开启。）

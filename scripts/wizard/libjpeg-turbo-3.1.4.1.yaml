@@ -2,7 +2,7 @@ schemaVersion: 2
 projName: libjpeg-turbo-3.1.4.1
 displayName: libjpeg-turbo 3.1.4.1
 docs:
-  buildGuideMd: source/build-guide/libjpeg-turbo-3.1.4.1-windows.md
+  buildGuideMd: docs/libjpeg-turbo-3.1.4.1-build.md
 cmakeOptionDefs:
   - id: ENABLE_SHARED
     type: bool

@@ -4,7 +4,7 @@
 
 libtiff 使用 **CMake**（要求 **3.10+**，见根目录 `CMakeLists.txt`）。上游变更说明与选项可参考源码内 `ChangeLog`、`README.md`。
 
-**重要：** 主库目标 **`tiff` 在一次 CMake 配置中只能是 `SHARED` 或 `STATIC`**（由 `BUILD_SHARED_LIBS` 决定）。在 MSVC 下，共享库的 **导入库**与静态库常见同名 **`tiff.lib`**，不能安装到同一前缀而不互相覆盖。本仓库脚本因此使用 **`build/libtiff-4.7.1/shared` 与 `build/libtiff-4.7.1/static` 两次独立配置**，安装前缀分为 **动态** 与 **静态** 两套（与 `assimp-6.0.4-build.ps1` 思路一致）。
+**重要：** 主库目标 **`tiff` 在一次 CMake 配置中只能是 `SHARED` 或 `STATIC`**（由 `BUILD_SHARED_LIBS` 决定）。在 MSVC 下，共享库的 **导入库**与静态库常见同名 **`tiff.lib`**，不能安装到同一前缀而不互相覆盖。本仓库脚本因此使用 **`build/libtiff-4.7.1/shared` 与 `build/libtiff-4.7.1/static` 两次独立配置**，安装前缀分为 **动态** 与 **静态** 两套（与 `assimp-6.0.4-build.py` 思路一致）。
 
 **依赖（推荐按顺序先编译）：**
 
@@ -40,20 +40,18 @@ libtiff 使用 **CMake**（要求 **3.10+**，见根目录 `CMakeLists.txt`）�
 | 安装（动态 Release / Debug） | `{ROOT}\lib\libtiff-4.7.1\vs2022-x64-release`、`...\vs2022-x64-debug` |
 | 安装（静态 Release / Debug） | `{ROOT}\lib\libtiff-4.7.1\vs2022-x64-release-static`、`...\vs2022-x64-debug-static` |
 
-### 2.1 推荐：PowerShell 脚本
+### 2.1 推荐：Python 脚本
 
 仓库内脚本：`scripts/libtiff-4.7.1-build.py`
 
-1. 在仓库根目录的 **`thirdParty`** 文件夹内准备好 **`thirdparty-config.ps1`**（从 **`thirdparty-config.example.ps1`** 复制）。  
+1. 本脚本不读取仓库外配置，无需 `thirdParty/thirdparty-config.py`。
 2. 先完成 **zlib**、**libjpeg-turbo** 的安装（见上表默认路径）。  
-3. 在 **Developer PowerShell for VS 2022** 中执行：
+3. 在仓库根目录的 **Developer PowerShell for VS 2022** 中执行：
 
-```powershell
-Set-Location E:\projects\thirdParty\source\build-guide
-.\libtiff-4.7.1-build.ps1
+```bash
+# Windows (Developer PowerShell for VS 2022)
+python scripts/libtiff-4.7.1-build.py
 ```
-
-将 `E:\projects\thirdParty` 换为你的仓库根路径。若遇执行策略限制：`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`。
 
 ### 2.2 等价要点（自行执行时）
 
@@ -95,9 +93,8 @@ Set-Location E:\projects\thirdParty\source\build-guide
 
 若将 **`tiff-tests`** 设为 **`ON`** 并完成配置，可在对应构建目录执行：
 
-```powershell
-Set-Location E:\projects\thirdParty\build\libtiff-4.7.1\shared
-ctest -C Release
+```bash
+cd build/libtiff-4.7.1/shared && ctest -C Release
 ```
 
 ---

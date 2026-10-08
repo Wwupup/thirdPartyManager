@@ -103,7 +103,7 @@ def build_windows():
     # FFmpeg
     ffmpeg_root = config.get('FFmpegRoot', '').strip()
     if not ffmpeg_root:
-        sys.exit('Set THIRD_PARTY_FFMPEG_ROOT in thirdParty/thirdparty-config.py.')
+        sys.exit('Set THIRD_PARTY_FFmpegRoot in thirdParty/thirdparty-config.py.')
     ffmpeg_root = ffmpeg_root.rstrip('/\\')
     if not Path(ffmpeg_root).is_dir():
         sys.exit(f'FFmpeg root path not found: {ffmpeg_root}')
@@ -111,7 +111,7 @@ def build_windows():
     # SDL2
     sdl2_root = config.get('SDL2Root', '').strip()
     if not sdl2_root:
-        sys.exit('Set THIRD_PARTY_SDL2_ROOT in thirdParty/thirdparty-config.py.')
+        sys.exit('Set THIRD_PARTY_SDL2Root in thirdParty/thirdparty-config.py.')
     sdl2_root = sdl2_root.rstrip('/\\')
     if not Path(sdl2_root).is_dir():
         sys.exit(f'SDL2 root path not found: {sdl2_root}')

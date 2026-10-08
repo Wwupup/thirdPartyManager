@@ -2,9 +2,7 @@ schemaVersion: 2
 projName: assimp-6.0.4
 displayName: Assimp 6.0.4
 docs:
-  buildGuideMd: source/build-guide/assimp-6.0.4-windows.md
-  extraReadmes:
-    - source/build-guide/assimp-6.0.4-macos.md
+  buildGuideMd: docs/assimp-6.0.4-build.md
 cmakeOptionDefs:
   - id: ASSIMP_BUILD_TESTS
     type: bool

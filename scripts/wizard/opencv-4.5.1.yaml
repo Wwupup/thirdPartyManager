@@ -2,7 +2,7 @@ schemaVersion: 2
 projName: "opencv-4.5.1"
 displayName: "OpenCV 4.5.1"
 docs:
-  buildGuideMd: "source/build-guide/opencv-4.5.1-windows.md"
+  buildGuideMd: docs/opencv-4.5.1-build.md
 cmakeOptionDefs:
   - id: "BUILD_opencv_world"
     type: "bool"

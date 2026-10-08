@@ -26,9 +26,9 @@ OpenSceneGraph（OSG）构建选项较多，且插件体系依赖广泛。本文
 | **Visual Studio 2022** | 工作负载：**使用 C++ 的桌面开发**；x64 |
 | **OpenGL** | 默认使用 `OPENGL_PROFILE=GL3` |
 | **仓库内依赖** | `freetype`、`libpng-1.6.56`、`zlib-1.3.2`、`libjpeg-turbo-3.1.4.1`（Release/Debug 双前缀） |
-| **仓库外依赖（配置文件）** | `ThirdParty_FFmpegRoot`、`ThirdParty_SDL2Root`、`ThirdParty_FFmpegStdIntIncludeDir`（可选） |
+| **仓库外依赖（配置文件）** | `THIRD_PARTY_FFmpegRoot`、`THIRD_PARTY_SDL2Root`、`THIRD_PARTY_FFmpegStdIntIncludeDir`（可选） |
 
-推荐在 **Developer PowerShell for VS 2022**（x64）中执行；若不使用该终端，请在配置中显式设置 `ThirdParty_FFmpegStdIntIncludeDir`。
+推荐在 **Developer PowerShell for VS 2022**（x64）中执行；若不使用该终端，请在配置中显式设置 `THIRD_PARTY_FFmpegStdIntIncludeDir`。
 
 ---
 
@@ -43,43 +43,47 @@ OpenSceneGraph（OSG）构建选项较多，且插件体系依赖广泛。本文
 | 安装 Release | `{ROOT}\lib\OpenSceneGraph-3.6\vs2022-x64-release` |
 | 安装 Debug | `{ROOT}\lib\OpenSceneGraph-3.6\vs2022-x64-debug` |
 
-### 2.1 推荐：PowerShell 脚本
+### 2.1 推荐：Python 脚本
 
 仓库内脚本：`scripts/OpenSceneGraph-3.6-build.py`
 
 1. 在 `thirdParty/thirdparty-config.py` 中确认：
-   - `ThirdParty_FFmpegRoot`
-   - `ThirdParty_SDL2Root`
-   - `ThirdParty_FFmpegStdIntIncludeDir`（可选，未设置则脚本尝试从 `INCLUDE` 自动探测）
+   - `THIRD_PARTY_FFmpegRoot`
+   - `THIRD_PARTY_SDL2Root`
+   - `THIRD_PARTY_FFmpegStdIntIncludeDir`（可选，未设置则脚本尝试从 `INCLUDE` 自动探测）
 2. 确认以下仓库内依赖已完成安装（Release/Debug 都存在）：
    - `lib/freetype`
    - `lib/libpng-1.6.56`
    - `lib/zlib-1.3.2`
    - `lib/libjpeg-turbo-3.1.4.1`
-3. 执行脚本：
+3. 在仓库根目录执行脚本：
 
-```powershell
-Set-Location E:\projects\thirdPartyManager\source\build-guide
-.\OpenSceneGraph-3.6-build.ps1
+```bash
+# Windows (Developer PowerShell for VS 2022)
+python scripts/OpenSceneGraph-3.6-build.py
 ```
 
-若遇执行策略限制：`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+### 2.2 等价：手工 CMake 命令（可复制粘贴）
 
-### 2.2 等价命令要点（简化）
-
-```powershell
-& cmake '-G' 'Visual Studio 17 2022' '-A' 'x64' `
-  '-DDYNAMIC_OPENSCENEGRAPH=ON' `
-  '-DDYNAMIC_OPENTHREADS=ON' `
-  '-DBUILD_OSG_APPLICATIONS=ON' `
-  '-DBUILD_OSG_PLUGINS=ON' `
-  '-DBUILD_OSG_EXAMPLES=OFF' `
-  '-DOPENGL_PROFILE=GL3' `
-  '-DOSG_GL_CONTEXT_VERSION=4.5' `
-  '-DOSG_USE_UTF8_FILENAME=ON' `
-  "-DCMAKE_PREFIX_PATH=<repo-prepared-prefixes>" `
-  "-DCMAKE_INSTALL_PREFIX=<release-prefix>" `
-  <source-path>
+```bash
+# 在仓库根目录执行；<repo-prepared-prefixes> / <release-prefix> / <debug-prefix> 按实际前缀替换
+cmake -G "Visual Studio 17 2022" -A x64 \
+  -DDYNAMIC_OPENSCENEGRAPH=ON \
+  -DDYNAMIC_OPENTHREADS=ON \
+  -DBUILD_OSG_APPLICATIONS=ON \
+  -DBUILD_OSG_PLUGINS=ON \
+  -DBUILD_OSG_EXAMPLES=OFF \
+  -DOPENGL_PROFILE=GL3 \
+  -DOSG_GL_CONTEXT_VERSION=4.5 \
+  -DOSG_USE_UTF8_FILENAME=ON \
+  -DCMAKE_PREFIX_PATH=<repo-prepared-prefixes> \
+  -DCMAKE_INSTALL_PREFIX=<release-prefix> \
+  -S source/OpenSceneGraph-3.6 \
+  -B build/OpenSceneGraph-3.6
+cmake --build build/OpenSceneGraph-3.6 --config Release
+cmake --build build/OpenSceneGraph-3.6 --config Debug
+cmake --install build/OpenSceneGraph-3.6 --config Release
+cmake --install build/OpenSceneGraph-3.6 --config Debug --prefix <debug-prefix>
 ```
 
 ---
@@ -108,9 +112,9 @@ Set-Location E:\projects\thirdPartyManager\source\build-guide
 - `lib/libpng-1.6.56/vs2022-x64-release` 与 `...-debug`
 - `lib/zlib-1.3.2/vs2022-x64-release` 与 `...-debug`
 - `lib/libjpeg-turbo-3.1.4.1/vs2022-x64-release` 与 `...-debug`
-- `ThirdParty_FFmpegRoot`
-- `ThirdParty_SDL2Root`
-- `ThirdParty_FFmpegStdIntIncludeDir`（当未使用 Developer PowerShell 时建议设置）
+- `THIRD_PARTY_FFmpegRoot`
+- `THIRD_PARTY_SDL2Root`
+- `THIRD_PARTY_FFmpegStdIntIncludeDir`（当未使用 Developer PowerShell 时建议设置）
 
 此外，配置完成后脚本会检查 `CMakeCache.txt` 中以下探测标记是否为 true：
 

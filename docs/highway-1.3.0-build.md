@@ -31,19 +31,16 @@ Highway 使用 **CMake**（要求 **3.10+**），官方说明见源码根目录 
 | 安装（动态 Release / Debug） | `{ROOT}\lib\highway-1.3.0\vs2022-x64-release`、`...\vs2022-x64-debug` |
 | 安装（静态 Release / Debug） | `{ROOT}\lib\highway-1.3.0\vs2022-x64-release-static`、`...\vs2022-x64-debug-static` |
 
-### 2.1 推荐：PowerShell 脚本
+### 2.1 推荐：Python 脚本
 
 仓库内脚本：`scripts/highway-1.3.0-build.py`
 
-1. 在仓库根目录的 **`thirdParty`** 文件夹内准备好 **`thirdparty-config.ps1`**（从 **`thirdparty-config.example.ps1`** 复制）；脚本会自动加载，一般无需改 `$Root`。
-2. 在 **Developer PowerShell for VS 2022** 中执行：
+1. 脚本自身解析仓库根 `ROOT`（`Path(__file__).resolve().parent.parent`），工程名为常量 `PROJ_NAME`；**无需** 外部配置（不读取 `thirdParty/thirdparty-config.py`）。
+2. 在仓库根目录执行（**Developer PowerShell for VS 2022**）：
 
 ```powershell
-Set-Location E:\projects\thirdParty\source\build-guide
-.\highway-1.3.0-build.ps1
+python scripts/highway-1.3.0-build.py
 ```
-
-若遇执行策略限制：`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
 
 ### 2.2 等价要点（自行执行时）
 
@@ -90,7 +87,7 @@ Set-Location E:\projects\thirdParty\source\build-guide
 若将某次配置的 `HWY_ENABLE_TESTS` 设为 `ON`，可在对应构建目录执行：
 
 ```powershell
-Set-Location E:\projects\thirdParty\build\highway-1.3.0\shared
+Set-Location E:\projects\thirdPartyManager\build\highway-1.3.0\shared
 ctest -C Release
 ```
 

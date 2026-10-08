@@ -2,7 +2,7 @@ schemaVersion: 2
 projName: highway-1.3.0
 displayName: Google Highway 1.3.0
 docs:
-  buildGuideMd: source/build-guide/highway-1.3.0-windows.md
+  buildGuideMd: docs/highway-1.3.0-build.md
 cmakeOptionDefs:
   - id: HWY_ENABLE_TESTS
     type: bool

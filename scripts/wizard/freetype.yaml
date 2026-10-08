@@ -2,7 +2,7 @@ schemaVersion: 2
 projName: freetype
 displayName: FreeType 2.14.3
 docs:
-  buildGuideMd: source/build-guide/freetype-windows.md
+  buildGuideMd: docs/freetype-build.md
 cmakeOptionDefs:
   - id: FT_DISABLE_BZIP2
     type: bool

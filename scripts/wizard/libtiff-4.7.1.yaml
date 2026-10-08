@@ -2,7 +2,7 @@ schemaVersion: 2
 projName: libtiff-4.7.1
 displayName: libtiff 4.7.1
 docs:
-  buildGuideMd: source/build-guide/libtiff-4.7.1-windows.md
+  buildGuideMd: docs/libtiff-4.7.1-build.md
 cmakeOptionDefs:
   - id: zlib
     type: bool

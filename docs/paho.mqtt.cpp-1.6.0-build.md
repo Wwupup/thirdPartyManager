@@ -4,7 +4,7 @@
 
 [Paho MQTT C++](https://github.com/eclipse/paho.mqtt.cpp) 使用 **CMake**（要求 **3.13+**，见顶层 `CMakeLists.txt`）。库为 **C++17**。上游说明见源码根目录 `README.md`。
 
-**本仓库默认流程**：先单独编译并安装 **Eclipse Paho C**（`source/eclipse-paho_paho.mqtt.c-1.3.16`，见 `eclipse-paho_paho.mqtt.c-1.3.16-windows.md`），再编译 C++，且 **`PAHO_WITH_MQTT_C=OFF`**，通过 **`find_package(eclipse-paho-mqtt-c 1.3.14 REQUIRED)`** 与 **`CMAKE_PREFIX_PATH`** 使用已安装的 C 库。**OpenSSL** 默认启用（**`PAHO_WITH_SSL=ON`**），需与 Paho C 的 SSL 构建一致。
+**本仓库默认流程**：先单独编译并安装 **Eclipse Paho C**（`source/eclipse-paho_paho.mqtt.c-1.3.16`，见 `docs/eclipse-paho_paho.mqtt.c-1.3.16-build.md`），再编译 C++，且 **`PAHO_WITH_MQTT_C=OFF`**，通过 **`find_package(eclipse-paho-mqtt-c 1.3.14 REQUIRED)`** 与 **`CMAKE_PREFIX_PATH`** 使用已安装的 C 库。**OpenSSL** 默认启用（**`PAHO_WITH_SSL=ON`**），需与 Paho C 的 SSL 构建一致。
 
 可选：若改为 **`PAHO_WITH_MQTT_C=ON`**，可从子模块 `externals/paho.mqtt.c` 捆绑编译（需初始化子模块）；本说明以 **外置 Paho C** 为主。
 
@@ -16,8 +16,8 @@
 |------|------|
 | **CMake** | **3.13 及以上** |
 | **Visual Studio 2022** | 工作负载：**使用 C++ 的桌面开发**；**x64**；需支持 **C++17** |
-| **eclipse-paho-mqtt-c** | **≥ 1.3.14**（建议 **1.3.16**）。须已按本仓库 **`eclipse-paho_paho.mqtt.c-1.3.16-build.ps1`** 安装到约定前缀（Release 与 Debug 两套） |
-| **OpenSSL** | **默认启用 SSL**：路径在 **`thirdParty/thirdparty-config.py`** 的 **`$ThirdParty_OpenSslRoot`**；**`OPENSSL_ROOT_DIR`** 环境变量优先 |
+| **eclipse-paho-mqtt-c** | **≥ 1.3.14**（建议 **1.3.16**）。须已按本仓库 **`eclipse-paho_paho.mqtt.c-1.3.16-build.py`** 安装到约定前缀（Release 与 Debug 两套） |
+| **OpenSSL** | **默认启用 SSL**：路径在 **`thirdParty/thirdparty-config.py`** 的 **`THIRD_PARTY_OpensslRoot`**；**`OPENSSL_ROOT_DIR`** 环境变量优先 |
 
 在 **Developer PowerShell for VS 2022** 中操作。
 
@@ -41,61 +41,42 @@
 1. 编译并安装 **Paho C**（含 SSL）：`scripts/eclipse-paho_paho.mqtt.c-1.3.16-build.py`
 2. 编译并安装 **Paho C++**：`scripts/paho.mqtt.cpp-1.6.0-build.py`
 
-### 3.2 推荐：PowerShell 脚本
+### 3.2 推荐：Python 脚本
 
 仓库内脚本：`scripts/paho.mqtt.cpp-1.6.0-build.py`
 
-1. 在仓库根目录的 **`thirdParty`** 文件夹内准备好 **`thirdparty-config.ps1`**（含 **`$ThirdParty_OpenSslRoot`**，或改用 **`OPENSSL_ROOT_DIR`**）。若 Paho C 未安装到默认前缀，需改脚本中的 **`$PahoCProjName`** / 相关路径。
-2. 在 **Developer PowerShell for VS 2022** 中执行：
+1. 在仓库根目录的 **`thirdParty`** 文件夹内准备好 **`thirdparty-config.py`**（含 **`THIRD_PARTY_OpensslRoot`**，或改用 **`OPENSSL_ROOT_DIR`**）。若 Paho C 未安装到默认前缀，需改脚本中的 **`PAHO_C_PROJ_NAME`**。
+2. 在仓库根目录的 **Developer PowerShell for VS 2022** 中执行：
 
-```powershell
-Set-Location E:\projects\thirdParty\source\build-guide
-.\paho.mqtt.cpp-1.6.0-build.ps1
+```bash
+# Windows (Developer PowerShell for VS 2022)
+python scripts/paho.mqtt.cpp-1.6.0-build.py
 ```
 
-若遇执行策略限制：`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
-
-### 3.3 等价：单段 PowerShell（可复制粘贴）
+### 3.3 等价手工命令（可复制粘贴）
 
 ```powershell
-$ErrorActionPreference = 'Stop'
-$Root = 'E:\projects\thirdParty'  # change if your clone path differs
-. (Join-Path $Root 'thirdParty\thirdparty-load-config.ps1')
-$ProjName = 'paho.mqtt.cpp-1.6.0'
-$PahoCProjName = 'eclipse-paho_paho.mqtt.c-1.3.16'
-$OpenSslRoot = if ($env:OPENSSL_ROOT_DIR -and $env:OPENSSL_ROOT_DIR.Trim()) {
-    ($env:OPENSSL_ROOT_DIR.Trim().TrimEnd('\') -replace '\\', '/')
-} else {
-    ($ThirdParty_OpenSslRoot.Trim().TrimEnd('\') -replace '\\', '/')
-}
-$Src = Join-Path $Root "source\$ProjName"
-$Out = Join-Path $Root "build\$ProjName"
-$Prefix = ((Join-Path $Root "lib\$ProjName\vs2022-x64-release") -replace '\\', '/')
-$PrefixDebug = ((Join-Path $Root "lib\$ProjName\vs2022-x64-debug") -replace '\\', '/')
-$PahoCPrefix = ((Join-Path $Root "lib\$PahoCProjName\vs2022-x64-release") -replace '\\', '/')
-$PahoCPrefixDebug = ((Join-Path $Root "lib\$PahoCProjName\vs2022-x64-debug") -replace '\\', '/')
-$cmakePrefixPath = "$PahoCPrefix;$PahoCPrefixDebug"
+# 在仓库根目录执行
+# OpenSSL 根目录取自 thirdparty-config.py 的 THIRD_PARTY_OpensslRoot，或环境变量 OPENSSL_ROOT_DIR
+$OpenSslRoot = 'E:/ThirdParty/OpenSSL-Win64'
 
-New-Item -ItemType Directory -Force -Path $Out | Out-Null
-Set-Location $Out
-
-& cmake '-G' 'Visual Studio 17 2022' '-A' 'x64' `
-  '-DPAHO_WITH_MQTT_C=OFF' `
-  '-DPAHO_BUILD_SHARED=ON' `
-  '-DPAHO_BUILD_STATIC=ON' `
-  '-DPAHO_WITH_SSL=ON' `
+cmake -G "Visual Studio 17 2022" -A x64 `
+  -DPAHO_WITH_MQTT_C=OFF `
+  -DPAHO_BUILD_SHARED=ON `
+  -DPAHO_BUILD_STATIC=ON `
+  -DPAHO_WITH_SSL=ON `
   "-DOPENSSL_ROOT_DIR=$OpenSslRoot" `
-  "-DCMAKE_PREFIX_PATH=$cmakePrefixPath" `
-  '-DPAHO_BUILD_TESTS=OFF' `
-  '-DPAHO_BUILD_EXAMPLES=OFF' `
-  '-DPAHO_BUILD_DOCUMENTATION=OFF' `
-  "-DCMAKE_INSTALL_PREFIX=$Prefix" `
-  $Src
+  "-DCMAKE_PREFIX_PATH=E:/projects/thirdPartyManager/lib/eclipse-paho_paho.mqtt.c-1.3.16/vs2022-x64-release;E:/projects/thirdPartyManager/lib/eclipse-paho_paho.mqtt.c-1.3.16/vs2022-x64-debug" `
+  -DPAHO_BUILD_TESTS=OFF `
+  -DPAHO_BUILD_EXAMPLES=OFF `
+  -DPAHO_BUILD_DOCUMENTATION=OFF `
+  "-DCMAKE_INSTALL_PREFIX=E:/projects/thirdPartyManager/lib/paho.mqtt.cpp-1.6.0/vs2022-x64-release" `
+  -S source/paho.mqtt.cpp-1.6.0 -B build/paho.mqtt.cpp-1.6.0
 
-& cmake --build . --config Release
-& cmake --build . --config Debug
-& cmake --install . --config Release
-& cmake --install . --config Debug --prefix $PrefixDebug
+cmake --build   build/paho.mqtt.cpp-1.6.0 --config Release
+cmake --build   build/paho.mqtt.cpp-1.6.0 --config Debug
+cmake --install build/paho.mqtt.cpp-1.6.0 --config Release
+cmake --install build/paho.mqtt.cpp-1.6.0 --config Debug --prefix E:/projects/thirdPartyManager/lib/paho.mqtt.cpp-1.6.0/vs2022-x64-debug
 ```
 
 ---
@@ -136,9 +117,8 @@ Set-Location $Out
 
 若将 `PAHO_BUILD_TESTS` 设为 `ON` 并配置好 Catch2，可在构建目录执行：
 
-```powershell
-Set-Location E:\projects\thirdParty\build\paho.mqtt.cpp-1.6.0
-ctest -C Release
+```bash
+cd build/paho.mqtt.cpp-1.6.0 && ctest -C Release
 ```
 
 ---

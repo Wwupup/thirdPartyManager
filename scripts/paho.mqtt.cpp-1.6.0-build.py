@@ -48,7 +48,7 @@ def _get_openssl_root():
         return val.rstrip('/\\')
 
     sys.exit(
-        'OpenSSL: set THIRD_PARTY_OPENSSL_ROOT in thirdParty/thirdparty-config.py '
+        'OpenSSL: set THIRD_PARTY_OpensslRoot in thirdParty/thirdparty-config.py '
         'or set environment OPENSSL_ROOT_DIR.'
     )
 

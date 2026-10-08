@@ -2,7 +2,7 @@ schemaVersion: 2
 projName: paho.mqtt.cpp-1.6.0
 displayName: Eclipse Paho MQTT C++ 1.6.0
 docs:
-  buildGuideMd: source/build-guide/paho.mqtt.cpp-1.6.0-windows.md
+  buildGuideMd: docs/paho.mqtt.cpp-1.6.0-build.md
 cmakeOptionDefs:
   - id: PAHO_WITH_MQTT_C
     type: bool

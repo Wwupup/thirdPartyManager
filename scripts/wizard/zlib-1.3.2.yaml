@@ -2,9 +2,7 @@ schemaVersion: 2
 projName: zlib-1.3.2
 displayName: zlib 1.3.2
 docs:
-  buildGuideMd: source/build-guide/zlib-1.3.2-windows.md
-  extraReadmes:
-    - source/build-guide/zlib-1.3.2-macos.md
+  buildGuideMd: docs/zlib-1.3.2-build.md
 cmakeOptionDefs:
   - id: ZLIB_BUILD_SHARED
     type: bool

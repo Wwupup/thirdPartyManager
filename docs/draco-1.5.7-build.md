@@ -2,7 +2,7 @@
 
 本文档针对仓库内源码路径：`source/draco-1.5.7`。
 
-Draco 使用 **CMake**（`CMakeLists.txt` 要求 **CMake 3.12+**）。官方构建说明见源码根目录 [`BUILDING.md`](../draco-1.5.7/BUILDING.md)。
+Draco 使用 **CMake**（`CMakeLists.txt` 要求 **CMake 3.12+**）。官方构建说明见源码根目录 [`BUILDING.md`](../source/draco-1.5.7/BUILDING.md)。
 
 **重要（MSVC）：** 上游在 `CMakeLists.txt` 中说明：在 Windows 上 **同一次 CMake 配置无法同时产出 DLL（及导入库）与静态 `.lib`**，只能二选一。本仓库脚本通过 **`build/draco-1.5.7/shared` 与 `build/draco-1.5.7/static` 两次独立配置** 满足「动态 + 静态」约定；安装前缀分为共享库用与静态库用，避免 `draco.lib` 互相覆盖。
 
@@ -33,19 +33,17 @@ Draco 使用 **CMake**（`CMakeLists.txt` 要求 **CMake 3.12+**）。官方构�
 | 安装（动态 Release / Debug） | `{ROOT}\lib\draco-1.5.7\vs2022-x64-release`、`...\vs2022-x64-debug` |
 | 安装（静态 Release / Debug） | `{ROOT}\lib\draco-1.5.7\vs2022-x64-release-static`、`...\vs2022-x64-debug-static` |
 
-### 2.1 推荐：PowerShell 脚本
+### 2.1 推荐：Python 脚本
 
 仓库内脚本：`scripts/draco-1.5.7-build.py`
 
-1. 在仓库根目录的 **`thirdParty`** 文件夹内准备好 **`thirdparty-config.ps1`**（从 **`thirdparty-config.example.ps1`** 复制）；脚本会自动加载。
-2. 在 **Developer PowerShell for VS 2022** 中执行（将路径改为你的克隆根目录）：
+1. 本脚本不读取仓库外配置，无需 `thirdParty/thirdparty-config.py`。
+2. 在 **Developer PowerShell for VS 2022** 中，于仓库根目录执行：
 
-```powershell
-Set-Location E:\projects\thirdParty\source\build-guide
-.\draco-1.5.7-build.ps1
+```bash
+# Windows (Developer PowerShell for VS 2022)
+python scripts/draco-1.5.7-build.py
 ```
-
-若遇执行策略限制：`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
 
 ### 2.2 等价要点（自行执行时）
 
@@ -69,7 +67,7 @@ Set-Location E:\projects\thirdParty\source\build-guide
 | `DRACO_TRANSCODER_SUPPORTED` | 转码器；需子模块与 C++17 |
 | `DRACO_MESH_COMPRESSION` / `DRACO_POINT_CLOUD_COMPRESSION` 等 | 功能裁剪，见 `cmake/draco_options.cmake` |
 
-更多选项见 [`BUILDING.md`](../draco-1.5.7/BUILDING.md) 与 **CMake Build Configuration** 章节。
+更多选项见 [`BUILDING.md`](../source/draco-1.5.7/BUILDING.md) 与 **CMake Build Configuration** 章节。
 
 ---
 
@@ -86,7 +84,7 @@ Set-Location E:\projects\thirdParty\source\build-guide
 若在某次配置中将 `DRACO_TESTS` 设为 `ON` 并完成构建，可在对应构建目录执行：
 
 ```powershell
-Set-Location E:\projects\thirdParty\build\draco-1.5.7\shared
+Set-Location E:\projects\thirdPartyManager\build\draco-1.5.7\shared
 ctest -C Release
 ```
 
@@ -94,5 +92,5 @@ ctest -C Release
 
 ## 6. 参考
 
-- 上游：[`BUILDING.md`](../draco-1.5.7/BUILDING.md)、[`CMakeLists.txt`](../draco-1.5.7/CMakeLists.txt)  
+- 上游：[`BUILDING.md`](../source/draco-1.5.7/BUILDING.md)、[`CMakeLists.txt`](../source/draco-1.5.7/CMakeLists.txt)  
 - 本仓库构建规范：Cursor Skill **`thirdparty-windows-build`**

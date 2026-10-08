@@ -2,7 +2,7 @@ schemaVersion: 2
 projName: libpng-1.6.56
 displayName: libpng 1.6.56
 docs:
-  buildGuideMd: source/build-guide/libpng-1.6.56-windows.md
+  buildGuideMd: docs/libpng-1.6.56-build.md
 cmakeOptionDefs:
   - id: PNG_SHARED
     type: bool
